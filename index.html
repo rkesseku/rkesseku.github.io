@@ -560,7 +560,7 @@ body::before {
         <div class="feat-body">
           <div class="feat-kind">Biomedical NLP</div>
           <h3><a href="https://github.com/rkesseku/clinical-lora-extractor" target="_blank" rel="noopener">Clinical LoRA Extractor: fine-tuning versus prompting</a></h3>
-          <p>Fine-tunes Qwen2.5-1.5B with LoRA on a GPU to extract chemicals and diseases from biomedical text as validated JSON, then compares it with few-shot prompting on accuracy, latency and token use. Served through FastAPI with schema validation.</p>
+          <p>Can a small model trained for one job beat prompting? A 1.5B-parameter Qwen model fine-tuned with LoRA nearly doubles strict F1 over few-shot prompting when pulling chemicals and diseases out of biomedical abstracts as validated JSON. The comparison also covers latency and token use, and the model is served through FastAPI with schema validation.</p>
           <div class="tags"><span class="tag">LoRA / PEFT</span><span class="tag">Transformers</span><span class="tag">LLM evaluation</span><span class="tag">FastAPI</span></div>
           <div class="links"><a href="https://github.com/rkesseku/clinical-lora-extractor" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/clinical-lora-extractor/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>Summary PDF</a></div>
         </div>
@@ -569,12 +569,12 @@ body::before {
       <article class="feat rv">
         <div class="feat-metric">
           <div class="feat-rank">02 · RETRIEVAL FOR RAG</div>
-          <div><div class="feat-big">+0.043</div><div class="feat-cap">nDCG@10 from hybrid search (0.322 to 0.365), 95% CI +0.030 to +0.056</div></div>
+          <div><div class="feat-big">+32%</div><div class="feat-cap">more relevant evidence in the top 100 with hybrid search (Recall@100 0.242 to 0.319) and a 13% lift in nDCG@10</div></div>
         </div>
         <div class="feat-body">
           <div class="feat-kind">Search · Generative AI</div>
-          <h3><a href="https://github.com/rkesseku/clinical-evidence-retrieval" target="_blank" rel="noopener">Clinical Evidence Retrieval: hybrid search for RAG</a></h3>
-          <p>The retrieval layer of a medical question-answering system on BEIR NFCorpus. Fuses BM25 and dense embeddings with reciprocal-rank fusion, adds an optional cross-encoder re-ranker, and tests every gain with paired bootstrap. Ships as a FastAPI search service.</p>
+          <h3><a href="https://github.com/rkesseku/clinical-evidence-retrieval" target="_blank" rel="noopener">Clinical Evidence Retrieval: what a RAG system reads first</a></h3>
+          <p>A RAG answer is only as good as the evidence it retrieves. This search layer for medical questions fuses BM25 keyword search with dense embeddings and beats both on 323 test queries. It also found that a popular cross-encoder re-ranker made results slightly worse while running 44 times slower, so it stays off by default. Every gain is tested with paired bootstrap, and the service runs on FastAPI.</p>
           <div class="tags"><span class="tag">RAG</span><span class="tag">BM25</span><span class="tag">Dense embeddings</span><span class="tag">Re-ranking</span></div>
           <div class="links"><a href="https://github.com/rkesseku/clinical-evidence-retrieval" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/clinical-evidence-retrieval/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>Summary PDF</a></div>
         </div>
