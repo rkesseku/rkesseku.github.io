@@ -429,6 +429,13 @@ body::before {
 .pillar::before { content: ''; position: absolute; left: 0; top: 0; height: 2px; width: 0; background: linear-gradient(90deg, var(--accent), #ffb38a); transition: width .5s ease; }
 .pillar:hover::before { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .live { animation: none; } }
+.nav-links a.nav-icon { display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; border: 1px solid var(--line-2); color: var(--ink-2); transition: color .2s, border-color .2s, background .2s; }
+.nav-links a.nav-icon::before { display: none; }
+.nav-links a.nav-icon:hover { color: var(--accent); border-color: var(--accent); }
+.nav-icon svg { width: 16px; height: 16px; }
+.btn-icon svg { width: 16px; height: 16px; margin-right: 2px; }
+.btn-icon { display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 760px) { .nav-links a.nav-icon { display: none; } }
 </style>
 </head>
 <body>
@@ -440,6 +447,7 @@ body::before {
   <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3 4 6v6c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V6l-8-3Zm-3 9 2 2 4-4"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Zm0-9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/></symbol>
   <symbol id="i-cap" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m2 9 10-5 10 5-10 5L2 9Zm4 2v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6L12 2Z"/></symbol>
 </svg>
 
@@ -452,6 +460,8 @@ body::before {
       <a href="#experience">Experience</a>
       <a href="#skills">Skills</a>
       <a href="#contact">Contact</a>
+      <a class="nav-icon" href="https://linkedin.com/in/reagan-kesseku-ph-d-570187146" target="_blank" rel="noopener" aria-label="LinkedIn profile"><svg><use href="#i-in"/></svg></a>
+      <a class="nav-icon" href="https://github.com/rkesseku" target="_blank" rel="noopener" aria-label="GitHub profile"><svg><use href="#i-gh"/></svg></a>
       <a class="btn btn-primary" href="resume/Reagan_Kesseku_Resume.pdf" target="_blank" rel="noopener">Résumé</a>
     </div>
   </div>
@@ -466,6 +476,7 @@ body::before {
       <div class="hero-cta rv">
         <a class="btn btn-primary" href="#work">See selected work <span class="arr">→</span></a>
         <a class="btn btn-ghost" href="resume/Reagan_Kesseku_Resume.pdf" target="_blank" rel="noopener">Download résumé <span class="arr">↓</span></a>
+        <a class="btn btn-ghost btn-icon" href="https://linkedin.com/in/reagan-kesseku-ph-d-570187146" target="_blank" rel="noopener"><svg><use href="#i-in"/></svg>LinkedIn</a>
       </div>
       <div class="creds rv">
         <span><svg><use href="#i-shield"/></svg>Active DoD Secret clearance</span>
@@ -549,7 +560,7 @@ body::before {
         <div class="feat-body">
           <div class="feat-kind">Biomedical NLP</div>
           <h3><a href="https://github.com/rkesseku/clinical-lora-extractor" target="_blank" rel="noopener">Clinical LoRA Extractor: fine-tuning versus prompting</a></h3>
-          <p>Fine-tunes Qwen2.5-1.5B with LoRA on a GPU to extract chemicals and diseases from biomedical text as validated JSON, then compares it with few-shot prompting on accuracy, latency and cost. Served through FastAPI with schema validation.</p>
+          <p>Fine-tunes Qwen2.5-1.5B with LoRA on a GPU to extract chemicals and diseases from biomedical text as validated JSON, then compares it with few-shot prompting on accuracy, latency and token use. Served through FastAPI with schema validation.</p>
           <div class="tags"><span class="tag">LoRA / PEFT</span><span class="tag">Transformers</span><span class="tag">LLM evaluation</span><span class="tag">FastAPI</span></div>
           <div class="links"><a href="https://github.com/rkesseku/clinical-lora-extractor" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/clinical-lora-extractor/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>Summary PDF</a></div>
         </div>
@@ -586,22 +597,14 @@ body::before {
 
     <div class="more-head rv"><h3>More projects</h3><span>Every published repo has a README with results and reproduction steps.</span></div>
     <div class="grid">
+
       <article class="card rv">
         <div class="feat-kind">Agentic AI · DevOps</div>
         <h4><a href="https://github.com/rkesseku/agentic-data-quality" target="_blank" rel="noopener">Agentic Data-Quality Auditors</a></h4>
         <p>One data-quality audit built three ways, in PydanticAI, CrewAI and AutoGen, on the same tools and the same Pydantic report schema, scored against planted issues and a no-LLM baseline.</p>
         <div class="result">Ships with a Jenkins pipeline and an Ansible deployment, both exercised in GitHub Actions.</div>
         <div class="tags"><span class="tag">PydanticAI</span><span class="tag">CrewAI</span><span class="tag">AutoGen</span><span class="tag">Jenkins</span><span class="tag">Ansible</span></div>
-        <div class="links"><a href="https://github.com/rkesseku/agentic-data-quality" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a></div>
-      </article>
-
-      <article class="card rv">
-        <div class="feat-kind">Recommender systems</div>
-        <h4><a href="https://github.com/rkesseku/sequential-recsys" target="_blank" rel="noopener">Sequential Recommender: SASRec and learning to rank</a></h4>
-        <p>A from-scratch PyTorch SASRec and a LightGBM LambdaRank re-ranker on MovieLens-1M, scored against the full 3,706-film catalogue on a leakage-free temporal split.</p>
-        <div class="result">NDCG@10 0.175, over three times the best classical model (EASE, 0.053).</div>
-        <div class="tags"><span class="tag">PyTorch</span><span class="tag">Transformers</span><span class="tag">LambdaRank</span></div>
-        <div class="links"><a href="https://github.com/rkesseku/sequential-recsys" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/sequential-recsys/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
+        <div class="links"><a href="https://github.com/rkesseku/agentic-data-quality" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/agentic-data-quality/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
       </article>
 
       <article class="card rv">
@@ -623,21 +626,30 @@ body::before {
       </article>
 
       <article class="card rv">
+        <div class="feat-kind">Recommender systems</div>
+        <h4><a href="https://github.com/rkesseku/sequential-recsys" target="_blank" rel="noopener">Sequential Recommender: SASRec and learning to rank</a></h4>
+        <p>A from-scratch PyTorch SASRec and a LightGBM LambdaRank re-ranker on MovieLens-1M, scored against the full 3,706-film catalogue on a leakage-free temporal split.</p>
+        <div class="result">NDCG@10 0.175, over three times the best classical model (EASE, 0.053).</div>
+        <div class="tags"><span class="tag">PyTorch</span><span class="tag">Transformers</span><span class="tag">LambdaRank</span></div>
+        <div class="links"><a href="https://github.com/rkesseku/sequential-recsys" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/sequential-recsys/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
+      </article>
+
+      <article class="card rv">
         <div class="feat-kind">Generative AI · Analytics</div>
         <h4><a href="https://github.com/rkesseku/analytics-copilot" target="_blank" rel="noopener">Conversational Analytics Copilot</a></h4>
         <p>Turns business questions into validated, read-only SQL on DuckDB or Databricks SQL, then returns charts and written commentary. Regression-tested on a gold-SQL question bank.</p>
-        <div class="result">25-question regression bank, and 7 of 7 unsafe queries blocked by the validator.</div>
+        <div class="result">25-question regression bank, and the validator rejected 7 of 7 unsafe or invalid inputs.</div>
         <div class="tags"><span class="tag">Text-to-SQL</span><span class="tag">RAG</span><span class="tag">Databricks</span></div>
         <div class="links"><a href="https://github.com/rkesseku/analytics-copilot" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/analytics-copilot/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
       </article>
 
       <article class="card rv">
-        <div class="feat-kind">Forecasting · Causal inference</div>
-        <h4><a href="https://github.com/rkesseku/demand-forecasting-uplift" target="_blank" rel="noopener">Demand Forecasting and Causal Uplift</a></h4>
-        <p>Backtests Prophet, statsforecast and XGBoost forecasters and estimates promotion lift with EconML and DoWhy refutation, on data with known ground truth.</p>
-        <div class="result">Naive comparison overstates lift by about 137%. Adjusted estimators land within 4 to 8%.</div>
-        <div class="tags"><span class="tag">EconML</span><span class="tag">DoWhy</span><span class="tag">Prophet</span></div>
-        <div class="links"><a href="https://github.com/rkesseku/demand-forecasting-uplift" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/demand-forecasting-uplift/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
+        <div class="feat-kind">Graph ML · Fraud</div>
+        <h4><a href="https://github.com/rkesseku/graph-fraud-drift" target="_blank" rel="noopener">Graph Fraud Detection under Concept Drift</a></h4>
+        <p>XGBoost, with and without engineered graph features, against GraphSAGE and GAT on the real Elliptic Bitcoin graph, with a strict temporal split and cost-sensitive alert thresholds.</p>
+        <div class="result">XGBoost on the 165 provided features reaches illicit F1 0.817, ahead of both GNNs. Every model collapses after a real market shutdown.</div>
+        <div class="tags"><span class="tag">GNNs</span><span class="tag">XGBoost</span><span class="tag">Drift</span></div>
+        <div class="links"><a href="https://github.com/rkesseku/graph-fraud-drift" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/graph-fraud-drift/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
       </article>
 
       <article class="card rv">
@@ -650,12 +662,12 @@ body::before {
       </article>
 
       <article class="card rv">
-        <div class="feat-kind">Graph ML · Fraud</div>
-        <h4><a href="https://github.com/rkesseku/graph-fraud-drift" target="_blank" rel="noopener">Graph Fraud Detection under Concept Drift</a></h4>
-        <p>XGBoost with graph features against GraphSAGE and GAT on the real Elliptic Bitcoin graph, with a strict temporal split and cost-sensitive alert thresholds.</p>
-        <div class="result">XGBoost illicit F1 0.817, ahead of both GNNs. Every model collapses after a real market shutdown.</div>
-        <div class="tags"><span class="tag">GNNs</span><span class="tag">XGBoost</span><span class="tag">Drift</span></div>
-        <div class="links"><a href="https://github.com/rkesseku/graph-fraud-drift" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/graph-fraud-drift/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
+        <div class="feat-kind">Forecasting · Causal inference</div>
+        <h4><a href="https://github.com/rkesseku/demand-forecasting-uplift" target="_blank" rel="noopener">Demand Forecasting and Causal Uplift</a></h4>
+        <p>Backtests Prophet, statsforecast and XGBoost forecasters and estimates promotion lift with EconML and DoWhy refutation, on data with known ground truth.</p>
+        <div class="result">Naive comparison overstates lift by about 137%. Across 50 simulated datasets, the best doubly robust estimators average 1.9 to 3.8% bias with early stopping.</div>
+        <div class="tags"><span class="tag">EconML</span><span class="tag">DoWhy</span><span class="tag">Prophet</span></div>
+        <div class="links"><a href="https://github.com/rkesseku/demand-forecasting-uplift" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/demand-forecasting-uplift/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
       </article>
 
       <article class="card rv">
@@ -666,6 +678,7 @@ body::before {
         <div class="tags"><span class="tag">Conformal</span><span class="tag">LightGBM</span><span class="tag">Survival</span></div>
         <div class="links"><a href="https://github.com/rkesseku/turbofan-rul-conformal" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/turbofan-rul-conformal/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
       </article>
+
       <article class="card rv">
         <div class="feat-kind">Agentic AI · In development</div>
         <h4>Multi-Agent Research and Reporting System</h4>
