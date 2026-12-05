@@ -645,10 +645,10 @@ body::before {
 
       <article class="card rv">
         <div class="feat-kind">Graph ML · Fraud</div>
-        <h4><a href="https://github.com/rkesseku/graph-fraud-drift" target="_blank" rel="noopener">Graph Fraud Detection under Concept Drift</a></h4>
-        <p>XGBoost, with and without engineered graph features, against GraphSAGE and GAT on the real Elliptic Bitcoin graph, with a strict temporal split and cost-sensitive alert thresholds.</p>
-        <div class="result">XGBoost on the 165 provided features reaches illicit F1 0.817, ahead of both GNNs. Every model collapses after a real market shutdown.</div>
-        <div class="tags"><span class="tag">GNNs</span><span class="tag">XGBoost</span><span class="tag">Drift</span></div>
+        <h4><a href="https://github.com/rkesseku/graph-fraud-drift" target="_blank" rel="noopener">When Criminals Change Tactics: Fraud Model Recovery</a></h4>
+        <p>A Bitcoin anti-money-laundering model beat the published random forest (F1 0.817 vs 0.788, Weber et al., 2019), then went blind when a dark market shut down. A week-by-week replay with investigation labels arriving four weeks late tested which retraining policy wins the losses back.</p>
+        <div class="result">Caught 3 of the next 169 illicit transactions frozen, 87 of 169 when retrained every step with a re-chosen alert threshold, cutting expected cost per transaction by 47%. Label-free drift alarms never warned in time.</div>
+        <div class="tags"><span class="tag">XGBoost</span><span class="tag">Drift</span><span class="tag">Retraining policy</span></div>
         <div class="links"><a href="https://github.com/rkesseku/graph-fraud-drift" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/graph-fraud-drift/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
       </article>
 
