@@ -555,12 +555,12 @@ body::before {
       <article class="feat rv">
         <div class="feat-metric">
           <div class="feat-rank">01 · LLM FINE-TUNING</div>
-          <div><div class="feat-big">0.46<span class="to">→</span>0.82</div><div class="feat-cap">strict F1 over few-shot prompting, paired-bootstrap 95% CI +0.31 to +0.42</div></div>
+          <div><div class="feat-big">35<span class="to">→</span>79</div><div class="feat-cap">chemical and disease mentions found per 100, few-shot prompting vs a fine-tuned 1.5B model</div></div>
         </div>
         <div class="feat-body">
           <div class="feat-kind">Biomedical NLP</div>
           <h3><a href="https://github.com/rkesseku/clinical-lora-extractor" target="_blank" rel="noopener">Clinical LoRA Extractor: fine-tuning versus prompting</a></h3>
-          <p>Can a small model trained for one job beat prompting? A 1.5B-parameter Qwen model fine-tuned with LoRA nearly doubles strict F1 over few-shot prompting when pulling chemicals and diseases out of biomedical abstracts as validated JSON. The comparison also covers latency and token use, and the model is served through FastAPI with schema validation.</p>
+          <p>LoRA fine-tuning of a 1.5B open model to extract chemicals and diseases from biomedical text as schema-valid JSON, on a free GPU. It found more than twice as many mentions as few-shot prompting of the same model, with valid JSON every time, and its best configuration reached 0.895 F1, in the range of published purpose-built taggers on a more lenient match.</p>
           <div class="tags"><span class="tag">LoRA / PEFT</span><span class="tag">Transformers</span><span class="tag">LLM evaluation</span><span class="tag">FastAPI</span></div>
           <div class="links"><a href="https://github.com/rkesseku/clinical-lora-extractor" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/clinical-lora-extractor/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>Summary PDF</a></div>
         </div>
@@ -583,11 +583,11 @@ body::before {
       <article class="feat rv">
         <div class="feat-metric">
           <div class="feat-rank">03 · EXPERIMENTATION</div>
-          <div><div class="feat-big">31%<span class="to">→</span>0.5%</div><div class="feat-cap">false positives from peeking, on 2.1M real A/A users from Criteo's ad experiment</div></div>
+          <div><div class="feat-big">31%<span class="to">→</span>0.5%</div><div class="feat-cap">of no-effect A/B tests declared a false win from peeking, on 2.1M real users</div></div>
         </div>
         <div class="feat-body">
           <div class="feat-kind">A/B testing · Statistics</div>
-          <h3><a href="https://github.com/rkesseku/experimentation-platform" target="_blank" rel="noopener">Online Experimentation Platform: A/B testing done right</a></h3>
+          <h3><a href="https://github.com/rkesseku/experimentation-platform" target="_blank" rel="noopener">Stop Shipping False Wins: A/B testing on 14M real users</a></h3>
           <p>An A/B testing library, API and dashboard tested on 14 million users from two public randomized experiments. Anytime-valid sequential tests stop peeking from producing false wins. A balance check caught a randomization flaw that the standard sample-ratio check missed, revising the ad lift from +1.03 to +0.75 points. Uplift models put 76% of the incremental visits in the top fifth of users.</p>
           <div class="tags"><span class="tag">A/B testing</span><span class="tag">CUPED</span><span class="tag">Sequential testing</span><span class="tag">Uplift modeling</span></div>
           <div class="links"><a href="https://github.com/rkesseku/experimentation-platform" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/experimentation-platform/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>Summary PDF</a></div>
@@ -618,9 +618,9 @@ body::before {
 
       <article class="card rv">
         <div class="feat-kind">MLOps</div>
-        <h4><a href="https://github.com/rkesseku/mlops-churn" target="_blank" rel="noopener">End-to-End MLOps Platform: retraining on real drift</a></h4>
-        <p>Spark features, Optuna-tuned XGBoost, an MLflow registry and a drift-triggered retrain loop, tested by replaying 621,022 Lending Club loans quarter by quarter with only the outcomes a lender would really have had. Retraining beat a frozen model, but the three-year wait for loan outcomes cost about twice what retraining earned.</p>
-        <div class="result">An early-default proxy label won back +0.012 AUC, a third of the loss from waiting.</div>
+        <h4><a href="https://github.com/rkesseku/mlops-churn" target="_blank" rel="noopener">Retraining When Answers Arrive Three Years Late</a></h4>
+        <p>An MLOps platform (Spark, Optuna-tuned XGBoost, MLflow, FastAPI, Kubernetes) tested by replaying 546K real Lending Club loans quarter by quarter with only the outcomes a lender would really have had. Waiting three years for outcomes cost twice what retraining earned, and an early-default proxy label recovered part of it.</p>
+        <div class="result">Retraining on an early-default signal caught 1,753 more defaults than a frozen model, and 749 more than waiting for final outcomes.</div>
         <div class="tags"><span class="tag">MLflow</span><span class="tag">Kubernetes</span><span class="tag">Spark</span></div>
         <div class="links"><a href="https://github.com/rkesseku/mlops-churn" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/mlops-churn/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
       </article>
@@ -628,8 +628,8 @@ body::before {
       <article class="card rv">
         <div class="feat-kind">Recommender systems</div>
         <h4><a href="https://github.com/rkesseku/sequential-recsys" target="_blank" rel="noopener">Sequential Recommender: SASRec and learning to rank</a></h4>
-        <p>A from-scratch PyTorch SASRec and a LightGBM LambdaRank re-ranker on MovieLens-1M, scored against the full 3,706-film catalogue on a leakage-free temporal split.</p>
-        <div class="result">NDCG@10 0.175, over three times the best classical model (EASE, 0.053).</div>
+        <p>Retrieval and re-ranking on MovieLens-1M, ranked against the whole catalog rather than 100 sampled films. A SASRec-style transformer plus a LightGBM re-ranker nearly tripled next-film hits over EASE and spread recommendations over 65% of the catalog, landing between the published original SASRec and the best full-catalog results.</p>
+        <div class="result">The next film was in the top 10 for 30 of every 100 users, against 11 for the best order-blind model.</div>
         <div class="tags"><span class="tag">PyTorch</span><span class="tag">Transformers</span><span class="tag">LambdaRank</span></div>
         <div class="links"><a href="https://github.com/rkesseku/sequential-recsys" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/sequential-recsys/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
       </article>
@@ -663,9 +663,9 @@ body::before {
 
       <article class="card rv">
         <div class="feat-kind">Forecasting · Causal inference</div>
-        <h4><a href="https://github.com/rkesseku/demand-forecasting-uplift" target="_blank" rel="noopener">Demand Forecasting and Causal Uplift</a></h4>
-        <p>Backtests classical, Prophet and global gradient-boosting forecasters on 310 real Walmart M5 series, with conformal intervals that hit their nominal 80% coverage. A 200-replicate promotion study on real demand shows the naive lift is four times the truth.</p>
-        <div class="result">Ensemble WRMSSE 0.590 vs 0.840 for seasonal naive. Cross-fitted AIPW lands within 2% of the true lift, with 95% intervals that cover 96% of the time.</div>
+        <h4><a href="https://github.com/rkesseku/demand-forecasting-uplift" target="_blank" rel="noopener">What Did the Promotion Really Sell?</a></h4>
+        <p>Forecasting and promotion measurement on real Walmart M5 sales. The naive promoted-versus-unpromoted comparison overstated a known promotion effect more than fourfold, while cross-fitted AIPW landed within 2% with intervals that cover. The forecasting ensemble cut error 30% against seasonal naive, between the official M5 best benchmark (21%) and the winner (39%) on an indicative comparison.</p>
+        <div class="result">Naive promotion lift was more than 4× the truth. The corrected estimate landed within 2%.</div>
         <div class="tags"><span class="tag">M5</span><span class="tag">LightGBM</span><span class="tag">Double ML</span></div>
         <div class="links"><a href="https://github.com/rkesseku/demand-forecasting-uplift" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/demand-forecasting-uplift/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
       </article>
@@ -673,8 +673,8 @@ body::before {
       <article class="card rv">
         <div class="feat-kind">Predictive maintenance</div>
         <h4><a href="https://github.com/rkesseku/turbofan-rul-conformal" target="_blank" rel="noopener">Remaining Useful Life with Conformal Intervals</a></h4>
-        <p>Predicts turbofan engine life on NASA C-MAPSS and wraps predictions in split-conformal and CQR intervals that feed a cost-based maintenance policy.</p>
-        <div class="result">Servicing at the conformal lower bound cuts failures from 41 to 57% down to 4 to 9%.</div>
+        <p>Remaining-life prediction on NASA's C-MAPSS turbofan data with conformal intervals and a cost-aware maintenance trigger. Acting on the point estimate let up to 57% of engines fail first. A calibrated lower bound cut that to 4-7% and a tuned margin to under 1%, at about a quarter of the cost, with accuracy level with published deep models.</p>
+        <div class="result">Engines failing before maintenance fell from up to 57% to under 1%.</div>
         <div class="tags"><span class="tag">Conformal</span><span class="tag">LightGBM</span><span class="tag">Survival</span></div>
         <div class="links"><a href="https://github.com/rkesseku/turbofan-rul-conformal" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/turbofan-rul-conformal/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
       </article>
