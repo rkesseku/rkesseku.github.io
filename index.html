@@ -664,9 +664,9 @@ body::before {
       <article class="card rv">
         <div class="feat-kind">Forecasting · Causal inference</div>
         <h4><a href="https://github.com/rkesseku/demand-forecasting-uplift" target="_blank" rel="noopener">Demand Forecasting and Causal Uplift</a></h4>
-        <p>Backtests Prophet, statsforecast and XGBoost forecasters and estimates promotion lift with EconML and DoWhy refutation, on data with known ground truth.</p>
-        <div class="result">Naive comparison overstates lift by about 137%. Across 50 simulated datasets, the best doubly robust estimators average 1.9 to 3.8% bias with early stopping.</div>
-        <div class="tags"><span class="tag">EconML</span><span class="tag">DoWhy</span><span class="tag">Prophet</span></div>
+        <p>Backtests classical, Prophet and global gradient-boosting forecasters on 310 real Walmart M5 series, with conformal intervals that hit their nominal 80% coverage. A 200-replicate promotion study on real demand shows the naive lift is four times the truth.</p>
+        <div class="result">Ensemble WRMSSE 0.590 vs 0.840 for seasonal naive. Cross-fitted AIPW lands within 2% of the true lift, with 95% intervals that cover 96% of the time.</div>
+        <div class="tags"><span class="tag">M5</span><span class="tag">LightGBM</span><span class="tag">Double ML</span></div>
         <div class="links"><a href="https://github.com/rkesseku/demand-forecasting-uplift" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/demand-forecasting-uplift/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
       </article>
 
