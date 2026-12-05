@@ -583,13 +583,13 @@ body::before {
       <article class="feat rv">
         <div class="feat-metric">
           <div class="feat-rank">03 · EXPERIMENTATION</div>
-          <div><div class="feat-big">32%<span class="to">→</span>1.7%</div><div class="feat-cap">false positives under naive peeking versus mSPRT sequential testing</div></div>
+          <div><div class="feat-big">31%<span class="to">→</span>0.5%</div><div class="feat-cap">false positives from peeking, on 2.1M real A/A users from Criteo's ad experiment</div></div>
         </div>
         <div class="feat-body">
           <div class="feat-kind">A/B testing · Statistics</div>
           <h3><a href="https://github.com/rkesseku/experimentation-platform" target="_blank" rel="noopener">Online Experimentation Platform: A/B testing done right</a></h3>
-          <p>A library, FastAPI service and Streamlit dashboard covering power analysis, hash-based assignment with sample-ratio checks, CUPED and CUPAC variance reduction, delta-method ratio metrics and anytime-valid sequential monitoring.</p>
-          <div class="tags"><span class="tag">A/B testing</span><span class="tag">CUPED</span><span class="tag">Sequential testing</span><span class="tag">Streamlit</span></div>
+          <p>An A/B testing library, API and dashboard tested on 14 million users from two public randomized experiments. Anytime-valid sequential tests stop peeking from producing false wins. A balance check caught a randomization flaw that the standard sample-ratio check missed, revising the ad lift from +1.03 to +0.75 points. Uplift models put 76% of the incremental visits in the top fifth of users.</p>
+          <div class="tags"><span class="tag">A/B testing</span><span class="tag">CUPED</span><span class="tag">Sequential testing</span><span class="tag">Uplift modeling</span></div>
           <div class="links"><a href="https://github.com/rkesseku/experimentation-platform" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/experimentation-platform/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>Summary PDF</a></div>
         </div>
       </article>
