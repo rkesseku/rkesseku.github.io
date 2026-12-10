@@ -653,6 +653,15 @@ body::before {
       </article>
 
       <article class="card rv">
+        <div class="feat-kind">Healthcare ML · Synthetic Data</div>
+        <h4><a href="https://github.com/rkesseku/ckd-synthetic-cohort" target="_blank" rel="noopener">Synthetic Kidney Disease Patients Engineers Can Build On</a></h4>
+        <p>A simulated in-home CKD cohort whose kidney-failure risk follows the Kidney Failure Risk Equation, plus a differentially private synthesizer. Utility is checked by training on synthetic data and testing on real patients, and privacy by membership inference attacks, all logged to MLflow and runnable on Databricks.</p>
+        <div class="result">At a privacy budget of 30, a model trained on the synthetic table reaches AUROC 0.80 against 0.82 for the real table, and the attack scores chance (0.50). A copy of the training rows scores 1.00.</div>
+        <div class="tags"><span class="tag">Differential privacy</span><span class="tag">MLflow</span><span class="tag">Databricks</span></div>
+        <div class="links"><a href="https://github.com/rkesseku/ckd-synthetic-cohort" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>Code</a><a href="https://github.com/rkesseku/ckd-synthetic-cohort/blob/main/docs/brief/brief.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>PDF</a></div>
+      </article>
+
+      <article class="card rv">
         <div class="feat-kind">Healthcare ML · Responsible AI</div>
         <h4><a href="https://github.com/rkesseku/readmission-risk-audit" target="_blank" rel="noopener">Readmission Risk to Follow-up Program</a></h4>
         <p>Turns a 30-day readmission model on 99k real encounters into a priced follow-up call program, using published costs and intervention effects. It beats an adapted LACE index (AUROC 0.688 vs 0.575) and holds its ranking in nine new-setting holdouts, where a small local recalibration fixes the drift.</p>
@@ -721,8 +730,8 @@ body::before {
           <div class="xp-role">Data Scientist</div>
           <div class="xp-org">Pacific Northwest National Laboratory</div>
           <ul>
-            <li>Engineered privacy-preserving ML for sensitive healthcare data, including differentially private GANs for synthetic data, privacy-preserving training on PHI and federated approaches across institutions.</li>
-            <li>Built reusable validation frameworks that quantify the tradeoff between model utility, privacy risk and deployment readiness, giving engineering teams a defensible go or no-go basis.</li>
+            <li>Engineered privacy-preserving ML for sensitive healthcare data, including differentially private GANs that produce synthetic patient data usable without PHI, privacy-preserving training on PHI and federated approaches across institutions.</li>
+            <li>Built reusable validation frameworks that quantify the tradeoff between synthetic-data utility, privacy risk and deployment readiness, giving engineering teams a defensible go or no-go basis.</li>
             <li>Translated research prototypes into production-ready ML solutions in collaboration with engineering teams.</li>
             <li>Presented technical findings to stakeholders, influencing system design and implementation decisions.</li>
           </ul>
