@@ -10,8 +10,8 @@ from pathlib import Path
 
 INDEX = Path(sys.argv[1] if len(sys.argv) > 1 else r"C:\Users\rkesseku\GitHub\rkesseku.github.io\index.html")
 
-ACC, ACC2, GREEN, BLUE, RED = "#FF6B35", "#FF8A5C", "#4ADE80", "#60A5FA", "#F87171"
-LINE, DIM, MUTE = "#2C2C2C", "#3A3A3A", "#8A8A8A"
+ACC, ACC2, GREEN, BLUE, RED = "#FF6B35", "#FF8A5C", "#059669", "#0891B2", "#DC2626"
+LINE, DIM, MUTE = "#E2E8F0", "#CBD5E1", "#64748B"
 
 
 def anim(attr, values, key_times, dur, begin=0.0, extra=""):
@@ -153,7 +153,7 @@ def feat_sequential():
           f'<path d="{nu}" fill="none" stroke="{MUTE}" stroke-width="1" stroke-dasharray="3 3"/>',
           f'<path d="{nl}" fill="none" stroke="{MUTE}" stroke-width="1" stroke-dasharray="3 3"/>']
     path = "M" + " L".join(f"{x:.1f} {yc - e:.1f}" for x, e in zip(xs, est))
-    b.append(draw(path, "#F5F5F5", dur, 0.04, 0.78, width=1.5))
+    b.append(draw(path, "#0F172A", dur, 0.04, 0.78, width=1.5))
     # false wins: where the estimate leaves the naive band
     k = 0
     for i, e in enumerate(est):
@@ -177,7 +177,7 @@ def card_agents():
         b.append(f'<circle cx="46" cy="{y}" r="6" fill="{c}"/><circle cx="46" cy="{y}" r="10" fill="none" stroke="{c}" stroke-opacity=".25"/>')
     for i, c in enumerate((ACC, BLUE, GREEN)):
         b.append(motion(f"dq{i + 1}", 2.4, -0.8 * i, color=c))
-    b.append(f'<rect x="162" y="16" width="38" height="40" rx="5" fill="#161616" stroke="{DIM}"/>')
+    b.append(f'<rect x="162" y="16" width="38" height="40" rx="5" fill="#F1F5F9" stroke="{DIM}"/>')
     for k, w in enumerate((24, 18, 22)):
         t0 = 0.1 + k * 0.12
         b.append(f'<rect x="169" y="{25 + k * 9}" height="3.5" rx="1.75" fill="{MUTE}" width="0">'
@@ -195,7 +195,7 @@ def card_judge():
         x = x0 + i * step
         t = 0.05 + 0.75 * (x + 7 - 16) / 288
         missed = i == 8
-        b.append(f'<rect x="{x:.1f}" y="30" width="15" height="15" rx="3" fill="#232323" stroke="{DIM}"/>')
+        b.append(f'<rect x="{x:.1f}" y="30" width="15" height="15" rx="3" fill="#F1F5F9" stroke="{DIM}"/>')
         if missed:
             b.append(f'<rect x="{x:.1f}" y="30" width="15" height="15" rx="3" fill="none" stroke="{ACC}" '
                      f'stroke-dasharray="2 2" opacity="0">{appear(t, dur)}</rect>')
@@ -203,7 +203,7 @@ def card_judge():
             b.append(f'<rect x="{x:.1f}" y="30" width="15" height="15" rx="3" fill="{ACC}" opacity="0">{appear(t, dur)}</rect>')
             b.append(f'<path d="M{x + 3.5:.1f} 20 l3 3 l5 -6" fill="none" stroke="{GREEN}" stroke-width="1.6" '
                      f'stroke-linecap="round" stroke-linejoin="round" opacity="0">{appear(t + 0.03, dur)}</path>')
-    b.append(f'<rect y="12" width="2" height="48" rx="1" fill="#F5F5F5" opacity=".5">'
+    b.append(f'<rect y="12" width="2" height="48" rx="1" fill="#0F172A" opacity=".5">'
              + anim("x", [14, 302, 302], [0, 0.8, 1], dur) + anim("opacity", [0, .5, .5, 0, 0], [0, .03, .78, .82, 1], dur)
              + "</rect>")
     b.append(f'<text x="22" y="62" font-family="JetBrains Mono, monospace" font-size="9" fill="{MUTE}" opacity="0">'
@@ -235,7 +235,7 @@ def card_recsys():
     xs = [22 + i * 36 for i in range(7)]
     y = 40
     for i, x in enumerate(xs):
-        b.append(f'<rect x="{x}" y="{y}" width="20" height="24" rx="3" fill="#1d1d1d" stroke="{DIM}"/>'
+        b.append(f'<rect x="{x}" y="{y}" width="20" height="24" rx="3" fill="#F1F5F9" stroke="{DIM}"/>'
                  f'<path d="M{x + 8} {y + 8} l6 4 l-6 4z" fill="{MUTE}"/>')
     last = xs[-1] + 10
     for i, x in enumerate(xs[:-1]):
@@ -259,8 +259,8 @@ def card_sql():
          + anim("width", [0, 0, 190, 190, 0], [0, 0.04, 0.3, 0.92, 0.96], dur) + '</rect></clipPath>'
          '<clipPath id="sqlc2"><rect x="16" y="30" height="18" width="0">'
          + anim("width", [0, 0, 190, 190, 0], [0, 0.3, 0.52, 0.92, 0.96], dur) + '</rect></clipPath></defs>']
-    b.append(f'<text x="18" y="26" {mono} fill="#D0D0D0" clip-path="url(#sqlc1)"><tspan fill="{ACC}">SELECT</tspan> region, SUM(sales)</text>')
-    b.append(f'<text x="18" y="44" {mono} fill="#D0D0D0" clip-path="url(#sqlc2)"><tspan fill="{ACC}">FROM</tspan> orders <tspan fill="{ACC}">GROUP BY</tspan> 1</text>')
+    b.append(f'<text x="18" y="26" {mono} fill="#334155" clip-path="url(#sqlc1)"><tspan fill="{ACC}">SELECT</tspan> region, SUM(sales)</text>')
+    b.append(f'<text x="18" y="44" {mono} fill="#334155" clip-path="url(#sqlc2)"><tspan fill="{ACC}">FROM</tspan> orders <tspan fill="{ACC}">GROUP BY</tspan> 1</text>')
     b.append(f'<text x="18" y="62" font-family="JetBrains Mono, monospace" font-size="9" fill="{GREEN}" opacity="0">✓ read-only check passed{appear(0.55, dur)}</text>')
     b.append(f'<line x1="226" y1="62" x2="304" y2="62" stroke="{LINE}"/>')
     for k, h in enumerate((30, 44, 22, 36)):
@@ -297,7 +297,7 @@ def card_graph():
             (x1, y1), (x2, y2) = pts[i], pts[j]
             b.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{ACC}" stroke-width="1.4" opacity="0">{appear(0.35, dur, hold=0.85)}</line>')
     for i, (x, y) in enumerate(pts):
-        b.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.6" fill="#4a4a4a"/>')
+        b.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.6" fill="#94A3B8"/>')
         if i in cluster:
             b.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.2" fill="{ACC}" opacity="0">{appear(0.2 + 0.05 * cluster.index(i), dur, hold=0.85)}</circle>')
     x, y = pts[0]
@@ -313,7 +313,7 @@ def card_readmit():
     for k, h in enumerate(hs):
         t0 = 0.04 + k * 0.018
         x = 18 + k * 9
-        col = ACC if k < 4 else "#4a4a4a"
+        col = ACC if k < 4 else "#94A3B8"
         b.append(f'<rect x="{x}" width="6" rx="1.5" fill="{col}" y="62" height="0">'
                  + anim("height", [0, 0, h, h, 0], [0, t0, t0 + 0.06, 0.92, 0.96], dur)
                  + anim("y", [62, 62, 62 - h, 62 - h, 62], [0, t0, t0 + 0.06, 0.92, 0.96], dur) + "</rect>")
@@ -352,7 +352,7 @@ def card_forecast():
     band = " ".join(f"{x:.1f},{y:.1f}" for x, y in up) + " " + " ".join(f"{x:.1f},{y:.1f}" for x, y in reversed(lo))
     b = [f'<rect x="108" y="6" width="16" height="60" fill="{ACC}" fill-opacity=".09"/>',
          f'<line x1="198" y1="6" x2="198" y2="66" stroke="{LINE}" stroke-dasharray="2 3"/>',
-         draw(hist, "#E0E0E0", dur, 0.04, 0.5, width=1.5),
+         draw(hist, "#334155", dur, 0.04, 0.5, width=1.5),
          f'<polygon points="{band}" fill="{BLUE}" fill-opacity=".14" opacity="0">{appear(0.55, dur)}</polygon>',
          draw(fc, ACC, dur, 0.5, 0.75, width=1.6, extra='stroke-dasharray="1"'),
          f'<text x="102" y="70" font-family="JetBrains Mono, monospace" font-size="8" fill="{ACC}" opacity="0">promo{appear(0.3, dur)}</text>']
@@ -372,7 +372,7 @@ def card_turbofan():
     xl, xp = lo[i_low][0], pts[i_pt][0]
     b = [f'<line x1="14" y1="{thr}" x2="290" y2="{thr}" stroke="{RED}" stroke-opacity=".6" stroke-dasharray="3 3"/>',
          f'<polygon points="{band}" fill="{ACC}" fill-opacity=".13" opacity="0">{appear(0.5, dur)}</polygon>',
-         draw(curve, "#E0E0E0", dur, 0.04, 0.55, width=1.6),
+         draw(curve, "#334155", dur, 0.04, 0.55, width=1.6),
          f'<g opacity="0"><line x1="{xp:.1f}" y1="8" x2="{xp:.1f}" y2="66" stroke="{MUTE}" stroke-dasharray="2 2"/>{appear(0.6, dur)}</g>',
          f'<g opacity="0"><line x1="{xl:.1f}" y1="8" x2="{xl:.1f}" y2="66" stroke="{GREEN}" stroke-width="1.4"/>'
          f'<circle cx="{xl:.1f}" cy="10" r="4" fill="{GREEN}"/>{appear(0.68, dur)}</g>',
@@ -393,7 +393,7 @@ def card_multiagent():
     b.append(f'<circle cx="{cx}" cy="{cy}" r="8" fill="{ACC}"/><circle cx="{cx}" cy="{cy}" r="8" fill="none" stroke="{ACC}">'
              + anim("r", [8, 26], [0, 1], 2.6) + anim("opacity", [.7, 0], [0, 1], 2.6) + "</circle>")
     b.append(f'<path d="M172 36 L206 36" stroke="{DIM}" stroke-width="1.2"/>')
-    b.append(f'<rect x="210" y="12" width="56" height="48" rx="5" fill="#161616" stroke="{DIM}"/>')
+    b.append(f'<rect x="210" y="12" width="56" height="48" rx="5" fill="#F1F5F9" stroke="{DIM}"/>')
     for k, w in enumerate((40, 34, 42, 26)):
         t0 = 0.1 + k * 0.15
         b.append(f'<rect x="218" y="{21 + k * 9}" height="3.5" rx="1.75" fill="{MUTE if k else ACC}" width="0">'
@@ -675,8 +675,8 @@ def _resample(seg, n):
 
 
 def scene_optim():
-    """Three optimisers descending the same curved loss valley, beside a neural network whose decision boundary
-    takes shape on two-moons data (boundaries and accuracies come from real training snapshots)."""
+    """Gradient boosting decision regions sharpening over boosting rounds, beside a neural network whose decision
+    boundary takes shape on two-moons data (regions, boundaries and accuracies come from real training snapshots)."""
     import warnings
     import numpy as np
     import matplotlib
@@ -685,73 +685,49 @@ def scene_optim():
     from sklearn.datasets import make_moons
     from sklearn.neural_network import MLPClassifier
     warnings.filterwarnings("ignore")
-    f = lambda x, y: (1 - x) ** 2 + 6 * (y - x ** 2) ** 2
-    gradf = lambda p: np.array([-2 * (1 - p[0]) - 24 * p[0] * (p[1] - p[0] ** 2), 12 * (p[1] - p[0] ** 2)])
-    X0, X1, Y0, Y1 = -2.0, 2.0, -1.0, 3.0
-    L, R, B, Tp = 14, 258, 236, 14
-    sx = lambda x: L + (x - X0) / (X1 - X0) * (R - L)
-    sy = lambda y: B + (y - Y0) / (Y1 - Y0) * (Tp - B)
-    gx, gy = np.meshgrid(np.linspace(X0, X1, 200), np.linspace(Y0, Y1, 200))
-    Z = np.log1p(f(gx, gy))
-    cols = ["#FFF7ED", "#FFEDD5", "#FECDD3", "#FBCFE8", "#F5D0FE", "#E9D5FF", "#C4B5FD", "#A5B4FC", "#818CF8", "#6366F1"]
-    levels = np.linspace(Z.min() + 0.25, np.quantile(Z, 0.9), 9)[::-1]
-    fig, ax = plt.subplots()
-    b = ['<defs><clipPath id="hsoClip"><rect x="14" y="14" width="244" height="222" rx="12"/></clipPath></defs>',
-         '<g clip-path="url(#hsoClip)">', f'<rect x="14" y="14" width="244" height="222" fill="{cols[0]}"/>']
-    for c, col in zip(levels, cols[1:]):
-        cs = ax.contourf(gx, gy, Z, levels=[Z.min() - 1, c])
-        paths = cs.get_paths() if hasattr(cs, "get_paths") else [p for k in cs.collections for p in k.get_paths()]
-        d = " ".join(P([(sx(x), sy(y)) for x, y in poly[::2]], close=True) for p in paths for poly in p.to_polygons())
-        b.append(f'<path d="{d}" fill="{col}" fill-rule="evenodd" stroke="#FFFFFF" stroke-opacity=".55" stroke-width=".8"/>')
-    plt.close(fig)
+    # left: gradient boosting, decision regions redrawn after successive boosting rounds (real staged predictions)
+    from sklearn.ensemble import GradientBoostingClassifier
+    rng = np.random.default_rng(21)
+    Xa = rng.uniform(0, 1, (900, 2))
+    logit = 9 * (Xa[:, 1] - 0.48 - 0.2 * np.sin(6.5 * Xa[:, 0]))
+    ya = (rng.uniform(size=900) < 1 / (1 + np.exp(-logit))).astype(int)
+    gb = GradientBoostingClassifier(n_estimators=150, max_depth=2, learning_rate=0.2, random_state=0).fit(Xa[:600], ya[:600])
+    rounds = [1, 4, 15, 150]
+    GW, GH = 26, 19
+    G = np.array([((i + .5) / GW, (j + .5) / GH) for j in range(GH) for i in range(GW)])
+    probs = {k: p[:, 1] for k, p in enumerate(gb.staged_predict_proba(G), 1) if k in rounds}
+    accs = {k: (p == ya[600:]).mean() for k, p in enumerate(gb.staged_predict(Xa[600:]), 1) if k in rounds}
+    AL, AR, AT, AB = 24, 248, 40, 204
+    cw, chh = (AR - AL) / GW, (AB - AT) / GH
 
-    p_start = (-1.6, -0.6)
-
-    def run(kind, steps=240):
-        p, v, m, s, out = np.array(p_start), np.zeros(2), np.zeros(2), np.zeros(2), []
-        for t in range(1, steps + 1):
-            out.append(p.copy())
-            gr = gradf(p)
-            if kind == "sgd":
-                p = p - 0.008 * gr
-            elif kind == "mom":
-                v = 0.85 * v + gr
-                p = p - 0.0025 * v
-            else:
-                m = 0.9 * m + 0.1 * gr
-                s = 0.999 * s + 0.001 * gr ** 2
-                p = p - 0.12 * (m / (1 - 0.9 ** t)) / (np.sqrt(s / (1 - 0.999 ** t)) + 1e-8)
-        out.append(p.copy())
-        return np.array(out)
-
-    opts = [("SGD", AMBER, run("sgd")), ("Momentum", ROSE, run("mom")), ("Adam", TEAL, run("adam"))]
-    for name, col, tr in opts:
-        tr = tr[::2]
-        pts = [(sx(np.clip(x, X0, X1)), sy(np.clip(y, Y0, Y1))) for x, y in tr]
-        cum = np.r_[0, np.cumsum([math.dist(a, c) for a, c in zip(pts, pts[1:])])]
-        frac = cum / cum[-1]
-        times = [0.5 + 4.6 * i / (len(pts) - 1) for i in range(len(pts))]
-        d = P(pts)
-        # step-synchronised race: every optimiser takes the same number of steps in the same time
-        off = kf("stroke-dashoffset", [(t, round(1 - fr_, 4)) for t, fr_ in zip(times, frac)], mode="linear")
-        for wdt, stroke, extra in ((4.6, "#FFFFFF", 'stroke-opacity=".85"'), (2.2, col, "")):
-            b.append(f'<path d="{d}" fill="none" stroke="{stroke}" stroke-width="{wdt}" stroke-linecap="round" stroke-linejoin="round" '
-                     f'pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" {extra}>{off}</path>')
-        kp = ";".join(["0"] + [f"{v:.4f}" for v in frac] + ["1"])
-        kt = ";".join(["0"] + [f"{t / HT:.4f}" for t in times] + ["1"])
-        b.append(f'<g><circle r="4.2" fill="{col}" stroke="#FFFFFF" stroke-width="1.6"/><animateMotion path="{d}" dur="{HT}s" '
-                 f'repeatCount="indefinite" calcMode="linear" keyPoints="{kp}" keyTimes="{kt}"/></g>')
-    st = [(sx(1) + 6 * math.cos(math.pi / 2 + k * math.pi / 5) * (1 if k % 2 == 0 else .45),
-           sy(1) - 6 * math.sin(math.pi / 2 + k * math.pi / 5) * (1 if k % 2 == 0 else .45)) for k in range(10)]
-    b.append(f'<path d="{P(st, True)}" fill="#FFFFFF" stroke="{INK}" stroke-width=".9"/>')
-    b.append(f'<circle cx="{sx(p_start[0]):.1f}" cy="{sy(p_start[1]):.1f}" r="3.4" fill="#FFFFFF" stroke="{INK}" stroke-width="1.2"/>')
-    b.append(f'<rect x="22" y="22" width="174" height="20" rx="10" fill="#FFFFFF" fill-opacity=".92"/>')
-    xo = 32
-    for name, col, _ in opts:
-        b.append(f'<circle cx="{xo}" cy="32" r="3.6" fill="{col}"/>' + text(xo + 7, 35, name, 8.5, INK))
-        xo += 14 + 5.3 * len(name) + 8
-    b.append("</g>")
-    b.append(f'<rect x="14" y="14" width="244" height="222" rx="12" fill="none" stroke="{PB}"/>')
+    def mix(p):
+        stops = [(0, (199, 210, 254)), (0.5, (248, 250, 252)), (1, (251, 207, 232))]
+        for (a, ca), (c, cc) in zip(stops, stops[1:]):
+            if p <= c:
+                u = (p - a) / (c - a)
+                return "#%02X%02X%02X" % tuple(round(x + (y - x) * u) for x, y in zip(ca, cc))
+        return "#FBCFE8"
+    TBo = [0.7, 1.8, 2.9, 4.0]
+    b = [panel(14, 14, 244, 222)]
+    b.append(text(26, 30, "gradient boosting · depth-2 trees", 8.5, SUB))
+    for idx, (gx_, gy_) in enumerate(G):
+        cols_ = ["#F8FAFC"] + [mix(probs[r][idx]) for r in rounds]
+        fr = [(0, cols_[0])]
+        for k in range(4):
+            fr += [(TBo[k] - 0.2 + (0.001 if k == 0 else 0), cols_[k]), (TBo[k] + 0.3, cols_[k + 1])]
+        x = AL + gx_ * (AR - AL) - cw / 2
+        y = AB - gy_ * (AB - AT) - chh / 2
+        b.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw + .3:.2f}" height="{chh + .3:.2f}" fill="#F8FAFC">{kf("fill", fr)}</rect>')
+    for (x, y), lab in zip(Xa[600:680], ya[600:680]):
+        b.append(f'<circle cx="{AL + x * (AR - AL):.1f}" cy="{AB - y * (AB - AT):.1f}" r="2.7" fill="{INDIGO if lab == 0 else PINK}" '
+                 f'stroke="#FFFFFF" stroke-width=".9"/>')
+    b.append(f'<rect x="{AL}" y="{AT}" width="{AR - AL}" height="{AB - AT}" fill="none" stroke="{PB}"/>')
+    b.append(text(AR, AB + 11, "age →", 7.5, FAINT, 'text-anchor="end"'))
+    b.append(text(AL, AB + 11, "↑ prior admits", 7.5, FAINT))
+    for k, r in enumerate(rounds):
+        t1 = TBo[k + 1] if k < 3 else None
+        b.append(f'<g opacity="0">{win(TBo[k], t1)}{text(26, 228, f"round {r}", 9, INK, B600)}'
+                 f'{text(248, 228, f"val acc {accs[r]:.2f}", 9, EMER if k == 3 else VIOLET, END600)}</g>')
     # right: two-moons classifier, boundary snapshots from real training
     Xm, ym = make_moons(n_samples=72, noise=0.12, random_state=3)
     mx0, mx1, my0, my1 = -1.35, 2.35, -0.85, 1.35
@@ -790,8 +766,80 @@ def scene_optim():
         b.append(f'<g opacity="0">{win(t0, t1)}{wrong}'
                  f'{text(280, 228, f"epoch {ep}", 9, SUB)}'
                  f'{text(440, 228, f"acc {acc:.2f}", 9.5, EMER if acc > 0.95 else INK, END600)}</g>')
-    return svg("0 0 460 250", "".join(b), "SGD, momentum and Adam descending a loss landscape, beside a neural network "
+    return svg("0 0 460 250", "".join(b), "Gradient boosting decision regions sharpening round by round, beside a neural network "
                "decision boundary forming on two-moons data", poster=6.6)
+
+
+def scene_explain():
+    """Model explanation for a readmission-style logistic model: global importance (mean |SHAP|) bars grow and
+    re-sort, then one patient's prediction is built up feature by feature in a SHAP waterfall. For a linear model
+    with independent features, SHAP values are exact: coef * (x - mean) on the log-odds scale."""
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+    rng = np.random.default_rng(8)
+    names = ["prior admits", "Charlson index", "ED visits", "age", "med count", "lives alone", "follow-up booked"]
+    beta = np.array([0.9, 0.6, 0.45, 0.3, 0.25, 0.2, -0.55])
+    Xr = rng.normal(0, 1, (4000, 7))
+    yv = rng.uniform(size=4000) < 1 / (1 + np.exp(-(-1.9 + Xr @ beta)))
+    lr = LogisticRegression().fit(Xr, yv)
+    coef, mu = lr.coef_[0], Xr.mean(0)
+    imp = np.abs((Xr - mu) * coef).mean(0)
+    base = float(lr.intercept_[0] + mu @ coef)
+    xp = np.array([1.9, 1.3, 1.0, 0.7, -0.5, 1.0, 1.2])
+    phi = (xp - mu) * coef
+    final = base + phi.sum()
+    sig = lambda z: 1 / (1 + math.exp(-z))
+    b = ["<defs>" + grad("hseBar", [(0, INDIGO, 1), (1, VIOLET, 1)]) + "</defs>"]
+    # global importance, first in data order, then sorted
+    b.append(panel(14, 14, 200, 222))
+    b.append(text(26, 30, "global importance · mean |SHAP|", 8, SUB))
+    start = [3, 5, 0, 6, 1, 4, 2]
+    final_order = list(np.argsort(-imp))
+    for f in range(7):
+        y0, y1 = 44 + start.index(f) * 25, 44 + final_order.index(f) * 25
+        t0 = 0.35 + 0.12 * start.index(f)
+        w = round(150 * imp[f] / imp.max(), 1)
+        body = (text(0, 0, names[f], 7.5, INK)
+                + f'<rect x="0" y="4" width="150" height="7" rx="3.5" fill="{GRIDL}"/>'
+                + f'<rect x="0" y="4" width="0" height="7" rx="3.5" fill="url(#hseBar)">{kf("width", [(t0, 0), (t0 + 0.6, w)])}</rect>'
+                + text(176, 10.5, f"{imp[f]:.2f}", 7.5, SUB, 'text-anchor="end"'))
+        b.append(f'<g>{move([(1.9, (28, y0 + 10)), (2.5, (28, y1 + 10))])}{body}</g>')
+    b.append(f'<g opacity="0">{fade(2.5)}{text(26, 228, "sorted by impact", 8, VIOLET, B600)}</g>')
+    # one patient's waterfall
+    b.append(panel(222, 14, 224, 222))
+    b.append(text(232, 30, "patient #1042 · why this risk?", 8, SUB))
+    rows = list(np.argsort(-np.abs(phi)))
+    cum = [base]
+    for f in rows:
+        cum.append(cum[-1] + phi[f])
+    lo, hi = min(cum) - 0.15, max(cum) + 0.15
+    WX0, WX1 = 300, 404
+    wx = lambda z: WX0 + (z - lo) / (hi - lo) * (WX1 - WX0)
+    bx = wx(base)
+    b.append(f'<line x1="{bx:.1f}" x2="{bx:.1f}" y1="40" y2="208" stroke="{FAINT}" stroke-dasharray="2 3"/>')
+    b.append(text(bx, 216, f"avg {sig(base):.2f}", 7, SUB, 'text-anchor="middle"'))
+    TW = 2.7
+    for r, f in enumerate(rows):
+        y = 44 + r * 22
+        t0 = TW + 0.3 * r
+        a_, c_ = wx(cum[r]), wx(cum[r + 1])
+        col = PINK if phi[f] > 0 else TEAL
+        w = abs(c_ - a_)
+        grow_x = [(t0, round(a_, 1)), (t0 + 0.3, round(min(a_, c_), 1))]
+        b.append(f'<g opacity="0">{fade(t0 - 0.05, 0.15)}'
+                 + text(232, y + 9, {"Charlson index": "Charlson", "follow-up booked": "follow-up"}.get(names[f], names[f]), 7.5, INK)
+                 + f'<rect x="{a_:.1f}" y="{y + 2}" width="0" height="10" rx="2.5" fill="{col}">'
+                 + kf("x", grow_x) + kf("width", [(t0, 0), (t0 + 0.3, round(w, 1))]) + "</rect>"
+                 + text(440, y + 10, f"{phi[f]:+.2f}", 7.5, col, END600) + "</g>")
+        if r < 6:
+            b.append(f'<line x1="{c_:.1f}" x2="{c_:.1f}" y1="{y + 12}" y2="{y + 24}" stroke="{FAINT}" stroke-width=".8" opacity="0">{fade(t0 + 0.3, 0.1)}</line>')
+    fx = wx(final)
+    tf = TW + 0.3 * 7 + 0.2
+    b.append(f'<g opacity="0">{fade(tf, 0.3)}<circle cx="{fx:.1f}" cy="200" r="4.5" fill="{PINK}" stroke="#FFFFFF" stroke-width="1.5"/>'
+             f'{text(232, 229, f"predicted risk {sig(final):.2f}", 9, ROSE, B600)}'
+             f'{text(440, 229, f"vs avg {sig(base):.2f}", 8, SUB, "text-anchor=" + chr(34) + "end" + chr(34))}</g>')
+    return svg("0 0 460 250", "".join(b), "Feature importance for a readmission model, then one patient's risk built up "
+               "feature by feature in a SHAP waterfall", poster=6.6)
 
 
 def scene_rag():
@@ -981,7 +1029,8 @@ def scene_mlops():
 SCENES = [
     ("Data science", "Demand decomposed, then forecast", scene_forecast),
     ("Data science", "Many features, distilled to what matters", scene_pca),
-    ("Machine learning", "Optimised, trained and validated", scene_optim),
+    ("Machine learning", "Models that sharpen round by round", scene_optim),
+    ("Machine learning", "Every prediction, explained", scene_explain),
     ("Generative AI", "Answers grounded in retrieved, cited sources", scene_rag),
     ("MLOps", "Drift caught in production, models retrained", scene_mlops),
 ]
@@ -1012,7 +1061,7 @@ CSS = r"""
 .art { display: block; line-height: 0; }
 .art svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .card .art { margin: -24px -24px 18px; height: 76px; padding: 4px 8px; border-bottom: 1px solid var(--line);
-  background: radial-gradient(120% 140% at 85% 0%, rgba(255,107,53,.07), transparent 55%), linear-gradient(180deg, #151515, #111);
+  background: radial-gradient(120% 140% at 85% 0%, rgba(255,107,53,.08), transparent 55%), linear-gradient(180deg, #F8FAFC, #FFFFFF);
   border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; }
 .feat-metric .art-feat { height: 128px; margin: 4px -6px 0; position: relative; z-index: 1; }
 .feat-metric::after { opacity: .45; }
@@ -1025,8 +1074,8 @@ CSS = r"""
 
 /* hero showcase: rotating animated scenes above the At-a-glance card */
 .hero-right { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.showcase { background: #FFFFFF; border: 1px solid rgba(255,255,255,.7); border-radius: 20px;
-  box-shadow: 0 30px 80px -20px rgba(79,70,229,.45), 0 12px 40px rgba(0,0,0,.45); padding: 16px 16px 14px; position: relative; overflow: hidden; color: #0F172A; }
+.showcase { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 20px;
+  box-shadow: 0 30px 70px -28px rgba(79,70,229,.35), 0 6px 20px rgba(15,23,42,.06); padding: 16px 16px 14px; position: relative; overflow: hidden; color: #0F172A; }
 .showcase::before { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(55% 45% at 0% 0%, rgba(99,102,241,.10), transparent 70%),
               radial-gradient(50% 45% at 100% 0%, rgba(236,72,153,.09), transparent 70%),
@@ -1111,7 +1160,7 @@ JS = r"""
   var cv = document.createElement('canvas'); cv.className = 'hero-net'; cv.setAttribute('aria-hidden', 'true');
   hero.insertBefore(cv, hero.firstChild);
   var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1, nodes = [], pulses = [], running = false, last = 0, mouse = null;
-  var ACC = [255, 107, 53], BLUE = [96, 165, 250], LINK = 132;
+  var ACC = [255, 107, 53], BLUE = [14, 165, 233], LINK = 132;
   function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
   function size() {
     var r = hero.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1142,10 +1191,10 @@ JS = r"""
       var a = nodes[i], b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
       if (d2 < LINK * LINK) { var al = (1 - Math.sqrt(d2) / LINK) * .16;
         if (mouse) { var mx = (a.x + b.x) / 2 - mouse.x, my = (a.y + b.y) / 2 - mouse.y; if (mx * mx + my * my < 26000) al *= 2.4; }
-        ctx.strokeStyle = 'rgba(245,245,245,' + al.toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(15,23,42,' + (al * .7).toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
     }
     for (i = 0; i < nodes.length; i++) { p = nodes[i];
-      ctx.fillStyle = p.c ? rgba(p.c, .85) : 'rgba(245,245,245,.35)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
+      ctx.fillStyle = p.c ? rgba(p.c, .85) : 'rgba(15,23,42,.22)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
     if (Math.random() < dt / 420) spawn();
     for (i = pulses.length - 1; i >= 0; i--) { var q = pulses[i]; q.t += q.sp * dt / 16;
       if (q.t >= 1) { pulses.splice(i, 1); continue; }
