@@ -1269,7 +1269,8 @@ def main():
     e = html.index("</aside>", a) + len("</aside>")
     html = (html[:a] + f'<!--art:hero--><div class="hero-right">{showcase()}<!--/art-->' + html[a:e]
             + "<!--art:heroend--></div><!--/art-->" + html[e:])
-    html = html.replace("</style>", "<!--art:css-->" + CSS + "<!--/art-->\n</style>", 1)
+    # CSS has no comment syntax for the HTML markers, so they swallow the next rule. A guard rule absorbs that.
+    html = html.replace("</style>", "<!--art:css-->\n.art-guard {}" + CSS + "<!--/art-->\n</style>", 1)
     html = html.replace("</body>", "<!--art:js-->" + JS + "<!--/art-->\n</body>", 1)
     INDEX.write_text(html, encoding="utf-8")
     print("ok; false-win markers on sequential chart:", n_false)
