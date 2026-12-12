@@ -675,7 +675,7 @@ def _resample(seg, n):
 
 
 def scene_optim():
-    """Gradient boosting decision regions sharpening over boosting rounds, beside a neural network whose decision
+    """A training dashboard (loss curves, early stopping, confusion matrix), beside a neural network whose decision
     boundary takes shape on two-moons data (regions, boundaries and accuracies come from real training snapshots)."""
     import warnings
     import numpy as np
@@ -685,49 +685,67 @@ def scene_optim():
     from sklearn.datasets import make_moons
     from sklearn.neural_network import MLPClassifier
     warnings.filterwarnings("ignore")
-    # left: gradient boosting, decision regions redrawn after successive boosting rounds (real staged predictions)
-    from sklearn.ensemble import GradientBoostingClassifier
-    rng = np.random.default_rng(21)
-    Xa = rng.uniform(0, 1, (900, 2))
-    logit = 9 * (Xa[:, 1] - 0.48 - 0.2 * np.sin(6.5 * Xa[:, 0]))
-    ya = (rng.uniform(size=900) < 1 / (1 + np.exp(-logit))).astype(int)
-    gb = GradientBoostingClassifier(n_estimators=150, max_depth=2, learning_rate=0.2, random_state=0).fit(Xa[:600], ya[:600])
-    rounds = [1, 4, 15, 150]
-    GW, GH = 26, 19
-    G = np.array([((i + .5) / GW, (j + .5) / GH) for j in range(GH) for i in range(GW)])
-    probs = {k: p[:, 1] for k, p in enumerate(gb.staged_predict_proba(G), 1) if k in rounds}
-    accs = {k: (p == ya[600:]).mean() for k, p in enumerate(gb.staged_predict(Xa[600:]), 1) if k in rounds}
-    AL, AR, AT, AB = 24, 248, 40, 204
-    cw, chh = (AR - AL) / GW, (AB - AT) / GH
-
-    def mix(p):
-        stops = [(0, (199, 210, 254)), (0.5, (248, 250, 252)), (1, (251, 207, 232))]
-        for (a, ca), (c, cc) in zip(stops, stops[1:]):
-            if p <= c:
-                u = (p - a) / (c - a)
-                return "#%02X%02X%02X" % tuple(round(x + (y - x) * u) for x, y in zip(ca, cc))
-        return "#FBCFE8"
-    TBo = [0.7, 1.8, 2.9, 4.0]
+    # left: training dashboard from a real run (per-epoch train/validation loss, early stopping, confusion matrix)
+    from sklearn.datasets import make_classification
+    from sklearn.metrics import log_loss, confusion_matrix
+    Xc, yc = make_classification(n_samples=2400, n_features=14, n_informative=6, n_redundant=2, class_sep=0.9,
+                                 flip_y=0.04, weights=[0.62], random_state=7)
+    Xt, yt, Xv, yv = Xc[:700], yc[:700], Xc[1200:], yc[1200:]
+    net = MLPClassifier((64, 32), activation="relu", solver="adam", learning_rate_init=0.003, alpha=1e-5, random_state=2)
+    tl, vl, snaps_ = [], [], []
+    for ep in range(90):
+        net.partial_fit(Xt, yt, classes=[0, 1])
+        tl.append(log_loss(yt, net.predict_proba(Xt)))
+        vl.append(log_loss(yv, net.predict_proba(Xv)))
+        snaps_.append(net.predict(Xv))
+    best = int(np.argmin(vl))
+    print('train dashboard: best epoch', best + 1, 'val loss min', round(min(vl), 3), 'end', round(vl[-1], 3))
+    cm = confusion_matrix(yv, snaps_[best])
+    acc_b = (snaps_[best] == yv).mean()
+    prec = cm[1, 1] / max(cm[:, 1].sum(), 1)
+    rec = cm[1, 1] / max(cm[1, :].sum(), 1)
     b = [panel(14, 14, 244, 222)]
-    b.append(text(26, 30, "gradient boosting · depth-2 trees", 8.5, SUB))
-    for idx, (gx_, gy_) in enumerate(G):
-        cols_ = ["#F8FAFC"] + [mix(probs[r][idx]) for r in rounds]
-        fr = [(0, cols_[0])]
-        for k in range(4):
-            fr += [(TBo[k] - 0.2 + (0.001 if k == 0 else 0), cols_[k]), (TBo[k] + 0.3, cols_[k + 1])]
-        x = AL + gx_ * (AR - AL) - cw / 2
-        y = AB - gy_ * (AB - AT) - chh / 2
-        b.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw + .3:.2f}" height="{chh + .3:.2f}" fill="#F8FAFC">{kf("fill", fr)}</rect>')
-    for (x, y), lab in zip(Xa[600:680], ya[600:680]):
-        b.append(f'<circle cx="{AL + x * (AR - AL):.1f}" cy="{AB - y * (AB - AT):.1f}" r="2.7" fill="{INDIGO if lab == 0 else PINK}" '
-                 f'stroke="#FFFFFF" stroke-width=".9"/>')
-    b.append(f'<rect x="{AL}" y="{AT}" width="{AR - AL}" height="{AB - AT}" fill="none" stroke="{PB}"/>')
-    b.append(text(AR, AB + 11, "age →", 7.5, FAINT, 'text-anchor="end"'))
-    b.append(text(AL, AB + 11, "↑ prior admits", 7.5, FAINT))
-    for k, r in enumerate(rounds):
-        t1 = TBo[k + 1] if k < 3 else None
-        b.append(f'<g opacity="0">{win(TBo[k], t1)}{text(26, 228, f"round {r}", 9, INK, B600)}'
-                 f'{text(248, 228, f"val acc {accs[r]:.2f}", 9, EMER if k == 3 else VIOLET, END600)}</g>')
+    b.append(text(26, 30, "training run", 8.5, SUB))
+    CL, CR, CT, CB = 30, 246, 42, 122
+    top = max(max(tl), max(vl)) * 1.05
+    ex = lambda e: CL + e / 89 * (CR - CL)
+    ey = lambda v: CB - v / top * (CB - CT)
+    for k in range(3):
+        yy = CT + k * (CB - CT) / 2
+        b.append(f'<line x1="{CL}" x2="{CR}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="{GRIDL}" {DASH34 if k < 2 else ""}/>')
+    for series, col, lab, ly in ((tl, VIOLET, "train loss", 0), (vl, PINK, "validation loss", 1)):
+        b.append(dash(P([(ex(e), ey(v)) for e, v in enumerate(series)]), col, 0.4, 3.5, w=2))
+    b.append(f'<g {MONO} font-size="7.5"><line x1="150" x2="160" y1="27" y2="27" stroke="{VIOLET}" stroke-width="2"/>'
+             f'<text x="163" y="30" fill="{SUB}">train</text><line x1="192" x2="202" y1="27" y2="27" stroke="{PINK}" stroke-width="2"/>'
+             f'<text x="205" y="30" fill="{SUB}">validation</text></g>')
+    bx_, by_ = ex(best), ey(vl[best])
+    b.append(f'<g opacity="0">{fade(3.6, 0.3)}<line x1="{bx_:.1f}" x2="{bx_:.1f}" y1="{CT - 2}" y2="{CB}" stroke="{ORANGE}" stroke-dasharray="3 3" stroke-width="1.3"/>'
+             f'<circle cx="{bx_:.1f}" cy="{by_:.1f}" r="4" fill="{ORANGE}" stroke="#FFFFFF" stroke-width="1.5"/>'
+             f'{text(bx_ + 5, CT + 8, f"early stop · epoch {best + 1}", 7.5, ORANGE, B600)}</g>')
+    b.append(f'<g opacity="0">{fade(3.4, 0.3)}<rect x="{ex(best) + 1:.1f}" y="{CT}" width="{CR - ex(best) - 1:.1f}" height="{CB - CT}" fill="{PINK}" fill-opacity=".06"/>'
+             f'{text(CR - 2, CB - 4, "overfitting", 7, PINK, END600)}</g>')
+    b.append(text(CL, CB + 10, "epoch 1", 7, FAINT) + text(CR, CB + 10, "90", 7, FAINT, 'text-anchor="end"'))
+    # confusion matrix at the best epoch
+    MX, MY, MS = 56, 150, 34
+    b.append(text(26, 144, "confusion · best epoch", 7.5, SUB))
+    b.append(text(MX + MS, MY + 2 * MS + 10, "predicted", 7, FAINT, 'text-anchor="middle"'))
+    b.append(f'<text x="44" y="{MY + MS}" {MONO} font-size="7" fill="{FAINT}" text-anchor="middle" transform="rotate(-90 44 {MY + MS})">actual</text>')
+    vmax = cm.max()
+    for i in range(2):
+        for j in range(2):
+            t0 = 3.95 + 0.15 * (2 * i + j)
+            col = TEAL if i == j else ROSE
+            a = 0.18 + 0.62 * cm[i, j] / vmax
+            b.append(f'<rect x="{MX + j * MS}" y="{MY + i * MS}" width="{MS - 2}" height="{MS - 2}" rx="5" fill="{col}" fill-opacity="{a:.2f}" opacity="0">{fade(t0, 0.25)}</rect>')
+            b.append(f'<g opacity="0">{fade(t0 + 0.1, 0.25)}{text(MX + j * MS + MS / 2 - 1, MY + i * MS + MS / 2 + 3, str(cm[i, j]), 9, INK, "text-anchor=" + chr(34) + "middle" + chr(34) + " " + B700)}</g>')
+    for k, (lab, v) in enumerate((("val accuracy", acc_b), ("precision", prec), ("recall", rec))):
+        t0 = 4.7 + 0.2 * k
+        y = 160 + k * 22
+        b.append(f'<g opacity="0">{fade(t0, 0.3)}{text(140, y, lab, 7.5, SUB)}'
+                 f'<rect x="140" y="{y + 4}" width="104" height="5" rx="2.5" fill="{GRIDL}"/>'
+                 f'<rect x="140" y="{y + 4}" width="0" height="5" rx="2.5" fill="{EMER if k == 0 else VIOLET}">'
+                 + kf("width", [(t0, 0), (t0 + 0.5, round(104 * v, 1))]) + "</rect>"
+                 f'{text(244, y, f"{v:.2f}", 8, EMER if k == 0 else INK, END700)}</g>')
     # right: two-moons classifier, boundary snapshots from real training
     Xm, ym = make_moons(n_samples=72, noise=0.12, random_state=3)
     mx0, mx1, my0, my1 = -1.35, 2.35, -0.85, 1.35
@@ -766,7 +784,7 @@ def scene_optim():
         b.append(f'<g opacity="0">{win(t0, t1)}{wrong}'
                  f'{text(280, 228, f"epoch {ep}", 9, SUB)}'
                  f'{text(440, 228, f"acc {acc:.2f}", 9.5, EMER if acc > 0.95 else INK, END600)}</g>')
-    return svg("0 0 460 250", "".join(b), "Gradient boosting decision regions sharpening round by round, beside a neural network "
+    return svg("0 0 460 250", "".join(b), "A training dashboard with loss curves, early stopping and a confusion matrix, beside a neural network "
                "decision boundary forming on two-moons data", poster=6.6)
 
 
@@ -1029,7 +1047,7 @@ def scene_mlops():
 SCENES = [
     ("Data science", "Demand decomposed, then forecast", scene_forecast),
     ("Data science", "Many features, distilled to what matters", scene_pca),
-    ("Machine learning", "Models that sharpen round by round", scene_optim),
+    ("Machine learning", "Trained, validated, stopped at the right time", scene_optim),
     ("Machine learning", "Every prediction, explained", scene_explain),
     ("Generative AI", "Answers grounded in retrieved, cited sources", scene_rag),
     ("MLOps", "Drift caught in production, models retrained", scene_mlops),
