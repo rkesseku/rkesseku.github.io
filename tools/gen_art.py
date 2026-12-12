@@ -479,109 +479,179 @@ def grad(gid, stops, x2=1, y2=0):
     return f'<linearGradient id="{gid}" x1="0" y1="0" x2="{x2}" y2="{y2}">{s}</linearGradient>'
 
 
-def scene_cluster():
-    """K-means segmentation computed for real: Lloyd iterations recolour the points and walk the centroids from a
-    poor start to four segments, while inertia falls; segment sizes and silhouette are reported at the end."""
+def scene_forecast():
+    """Classical additive decomposition (2x12 moving-average trend, monthly seasonal means, residual) of a monthly
+    demand series, recombined into a 12-month forecast with 80/95% intervals and checked against held-out months."""
     import numpy as np
-    from scipy.spatial import ConvexHull
-    from sklearn.datasets import make_blobs
-    from sklearn.metrics import silhouette_score
-    X, _ = make_blobs(n_samples=150, centers=[(-3.2, 2.4), (2.8, 2.6), (-2.2, -2.6), (3.0, -2.0)],
-                      cluster_std=[1.0, 1.15, 0.95, 1.2], random_state=4)
-    starts = [(-4, 0.2), (-1.4, 0.0), (1.2, 0.3), (4, 0.0)]  # a deliberately poor start: one row across the middle
-    cents = [np.array([X[np.argmin(((X - s) ** 2).sum(1))] for s in starts])]
-    assigns, inertia = [], []
-    for _ in range(9):
-        a = np.argmin(((X[:, None, :] - cents[-1][None]) ** 2).sum(2), axis=1)
-        assigns.append(a)
-        inertia.append(float(((X - cents[-1][a]) ** 2).sum()))
-        new = np.array([X[a == k].mean(0) if (a == k).any() else cents[-1][k] for k in range(4)])
-        cents.append(new)
-        if np.allclose(new, cents[-2], atol=1e-3):
-            break
-    n_it = len(assigns)
-    sil = silhouette_score(X, assigns[-1])
-    L, R, B, Tp = 22, 296, 228, 36
-    x0, x1, y0, y1 = -6.6, 6.8, -5.4, 5.6
-    sx = lambda x: L + (x - x0) / (x1 - x0) * (R - L)
-    sy = lambda y: B + (y - y0) / (y1 - y0) * (Tp - B)
-    cols = [INDIGO, TEAL, PINK, AMBER]
-    TA = [1.0 + 3.6 * k / max(n_it - 1, 1) for k in range(n_it)]
+    rng = np.random.default_rng(12)
+    n, h = 60, 12
+    N = n + h
+    t = np.arange(N)
+    y = 100 + 0.9 * t + 6 * np.sin(t / 14) + 12 * np.sin(2 * np.pi * t / 12) + 5 * np.cos(4 * np.pi * t / 12) \
+        + rng.normal(0, 3.2, N)
+    yo = y[:n]
+    wts = np.r_[0.5, np.ones(11), 0.5] / 12
+    valid = np.arange(6, n - 6)
+    tr = np.full(n, np.nan)
+    tr[valid] = [float(np.dot(yo[i - 6:i + 7], wts)) for i in valid]
+    det = yo - tr
+    seas = np.array([np.nanmean(det[m::12]) for m in range(12)])
+    seas -= seas.mean()
+    S = seas[t % 12]
+    resid = yo - tr - S[:n]
+    coef = np.polyfit(valid[-24:], tr[valid[-24:]], 1)
+    fc = np.polyval(coef, t[n:]) + S[n:]
+    sig = float(np.nanstd(resid[valid]))
+    steps = np.arange(1, h + 1)
+    half95 = 1.96 * sig * np.sqrt(1 + 0.15 * steps)
+    half80 = 1.28 * sig * np.sqrt(1 + 0.15 * steps)
+    mape = float(np.mean(np.abs(y[n:] - fc) / y[n:]) * 100)
+    cover = int(np.sum(np.abs(y[n:] - fc) <= half95))
+    L, R, B, Tp = 26, 292, 206, 40
+    w0 = n - 30  # main chart zooms to the last 30 months so the forecast horizon has room
+    lo_v, hi_v = min(y[w0:].min(), (fc - half95).min()) - 3, max(y[w0:].max(), (fc + half95).max()) + 3
+    sx = lambda i: L + (i - w0) / (N - 1 - w0) * (R - L)
+    sy = lambda v: B - (v - lo_v) / (hi_v - lo_v) * (B - Tp)
+    b = ["<defs>" + grad("hsfLine", [(0, INDIGO, 1), (1, VIOLET, 1)]) + "</defs>", panel(14, 14, 290, 222)]
+    b.append(text(26, 30, "monthly demand", 8.5, SUB))
+    for k in range(4):
+        yy = Tp + k * (B - Tp) / 3
+        b.append(f'<line x1="{L}" x2="{R}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="{GRIDL}" {DASH34 if k < 3 else ""}/>')
+    fx = sx(n - 0.5)
+    b.append(f'<g opacity="0">{fade(2.7, 0.3)}<line x1="{fx:.1f}" x2="{fx:.1f}" y1="{Tp - 4}" y2="{B}" stroke="{FAINT}" stroke-dasharray="2 3"/>'
+             f'{text(fx + 4, Tp + 4, "forecast →", 7.5, SUB)}</g>')
+    obs = P([(sx(i), sy(yo[i])) for i in range(w0, n)])
+    b.append(dash(obs, "url(#hsfLine)", 0.2, 1.4, w=1.8))
+    b.append(dash(P([(sx(i), sy(tr[i])) for i in valid if i >= w0]), VIOLET, 1.5, 2.2, w=1.4, extra='stroke-opacity=".6"'))
+    # forecast fan: both bands open out from the point forecast
+    fpts = [(sx(n - 1), sy(yo[-1]))] + [(sx(n + j), sy(v)) for j, v in enumerate(fc)]
+
+    def fan(half, scale):
+        up = [(sx(n - 1), sy(yo[-1]))] + [(sx(n + j), sy(fc[j] + scale * half[j])) for j in range(h)]
+        dn = [(sx(n + j), sy(fc[j] - scale * half[j])) for j in reversed(range(h))]
+        return P(up + dn, close=True)
+    for half, col, a, t0 in ((half95, PINK, ".14", 3.3), (half80, PINK, ".22", 3.5)):
+        b.append(f'<path d="{fan(half, 0)}" fill="{col}" fill-opacity="{a}" opacity="0">'
+                 f'{kf("d", [(t0, fan(half, 0)), (t0 + 0.6, fan(half, 1))])}{fade(t0, 0.15)}</path>')
+    b.append(dash(P(fpts), PINK, 3.0, 3.6, w=2.2))
+    for j in range(h):
+        t0 = 4.3 + 0.08 * j
+        b.append(f'<circle cx="{sx(n + j):.1f}" cy="{sy(y[n + j]):.1f}" r="0" fill="#FFFFFF" stroke="{INK}" stroke-width="1.5">'
+                 + kf("r", [(t0, 0), (t0 + 0.15, 4), (t0 + 0.3, 2.8)]) + "</circle>")
+    b.append(f'<g opacity="0">{fade(5.4, 0.3)}{text(26, 226, f"backtest MAPE {mape:.1f}%", 9, EMER, B600)}'
+             f'{text(292, 226, f"{cover}/{h} inside 95% band", 8.5, SUB, "text-anchor=" + chr(34) + "end" + chr(34))}</g>')
+    # decomposition panels
+    comps = [("trend", VIOLET, [(i, tr[i]) for i in valid], 1.5, 2.2),
+             ("seasonal", TEAL, [(i, S[i]) for i in range(n)], 1.8, 2.5),
+             ("residual", AMBER, [(i, resid[i]) for i in valid], 2.1, 2.6)]
+    for k, (name, col, pts, t0, t1) in enumerate(comps):
+        py0 = 14 + k * 76
+        b.append(panel(312, py0, 134, 70, rx=10))
+        b.append(text(320, py0 + 14, name, 8, SUB))
+        vs = [v for _, v in pts]
+        lo, hi = min(vs), max(vs)
+        if name != "trend":
+            m = max(abs(lo), abs(hi))
+            lo, hi = -m, m
+        px = lambda i: 320 + i / (n - 1) * 118
+        py = lambda v: py0 + 62 - (v - lo) / (hi - lo + 1e-9) * 40
+        if name == "residual":
+            zero = py(0)
+            b.append(f'<line x1="320" x2="438" y1="{zero:.1f}" y2="{zero:.1f}" stroke="{GRIDL}"/>')
+            for j, (i, v) in enumerate(pts):
+                tt = t0 + (t1 - t0) * j / len(pts)
+                b.append(f'<line x1="{px(i):.1f}" x2="{px(i):.1f}" y1="{zero:.1f}" y2="{py(v):.1f}" stroke="{col}" '
+                         f'stroke-width="1.6" stroke-linecap="round" opacity="0">{fade(tt, 0.1)}</line>')
+        else:
+            b.append(dash(P([(px(i), py(v)) for i, v in pts]), col, t0, t1, w=1.8))
+    return svg("0 0 460 250", "".join(b), "Monthly demand decomposed into trend, seasonality and residual, then forecast "
+               "12 months ahead with 80 and 95 percent intervals and checked against held-out data", poster=6.6)
+
+
+def scene_pca():
+    """A 3-D view of patient features rotates, then the cloud is flattened onto its first two principal components
+    (computed from all five standardised features); the scree plot shows how much variance two components keep."""
+    import numpy as np
+    rng = np.random.default_rng(5)
+    means = [(0, 0, 0, 0, 0), (2.3, 1.1, -1.7, 0.9, 0.2), (-1.3, 2.5, 1.5, -1.1, 0.6)]
+    X, lab = [], []
+    for g, mu in enumerate(means):
+        latent = rng.normal(0, 1, (30, 1))
+        X.append(np.array(mu) + 0.55 * latent @ rng.normal(0, 1, (1, 5)) + rng.normal(0, 0.55, (30, 5)))
+        lab += [g] * 30
+    X = np.vstack(X)
+    Z = (X - X.mean(0)) / X.std(0)
+    U, Sv, Vt = np.linalg.svd(Z, full_matrices=False)
+    evr = Sv ** 2 / (Sv ** 2).sum()
+    sc = Z @ Vt[:2].T
+    sc = sc / np.abs(sc).max(0) * [118, 82]
+    CX, CY, s, phi = 157, 128, 30, 0.38
+    K = 16
+    TH = [0.25 + 1.6 * math.pi * k / (K - 1) for k in range(K)]
+    TT = [0.4 + 3.0 * k / (K - 1) for k in range(K)]
+    TF0, TF1 = 3.6, 4.4
+
+    def proj(p, th):
+        x, y, z = p
+        x2, z2 = x * math.cos(th) + z * math.sin(th), -x * math.sin(th) + z * math.cos(th)
+        y2, d = y * math.cos(phi) - z2 * math.sin(phi), y * math.sin(phi) + z2 * math.cos(phi)
+        return CX + s * x2, CY - s * y2, d
+    cols = [INDIGO, TEAL, PINK]
     b = [panel(14, 14, 290, 222)]
-    b.append(text(26, 30, "data science · patient segmentation", 8.5, SUB))
-    for k in range(n_it):
-        b.append(f'<g opacity="0">{win(TA[k], TA[k + 1] if k < n_it - 1 else None)}'
-                 f'{text(292, 30, f"iteration {k + 1}", 8.5, VIOLET, END600)}</g>')
-    # final segments outlined once the centroids settle
-    fin = assigns[-1]
-    for k in range(4):
-        pts = X[fin == k]
-        hull = pts[ConvexHull(pts).vertices]
-        c = pts.mean(0)
-        hull = c + (hull - c) * 1.12
-        b.append(f'<path d="{P([(sx(x), sy(y)) for x, y in hull], close=True)}" fill="{cols[k]}" fill-opacity=".08" '
-                 f'stroke="{cols[k]}" stroke-opacity=".6" stroke-width="1.2" stroke-dasharray="3 3" stroke-linejoin="round" '
-                 f'opacity="0">{fade(TA[-1] + 0.3, 0.5)}</path>')
-    rnd = random.Random(3)
-    for i, (x, y) in enumerate(X):
-        fr, prev = [(0, "#CBD5E1")], None
-        for k in range(n_it):
-            c = cols[assigns[k][i]]
-            if c != prev:
-                fr.append((TA[k] + 0.001 * (i % 7), c))
-                prev = c
-        t_in = 0.1 + 0.6 * rnd.random()
-        b.append(f'<circle cx="{sx(x):.1f}" cy="{sy(y):.1f}" r="3.1" fill="#CBD5E1" fill-opacity=".9" opacity="0">'
-                 f'{kf("fill", fr, mode="discrete")}{fade(t_in, 0.25)}</circle>')
-    for k in range(4):
-        hist = [(sx(c[k][0]), sy(c[k][1])) for c in cents[:n_it + 1]]
-        cum = np.r_[0, np.cumsum([math.dist(p, q) for p, q in zip(hist, hist[1:])])]
-        frac = cum / cum[-1] if cum[-1] > 0 else cum
-        fr_off, fr_mv = [], []
-        for j in range(n_it):
-            fr_off += [(TA[j] + 0.12, round(1 - frac[j], 4)), (TA[j] + 0.45, round(1 - frac[j + 1], 4))]
-            fr_mv += [(TA[j] + 0.12, hist[j]), (TA[j] + 0.45, hist[j + 1])]
-        b.append(f'<path d="{P(hist)}" fill="none" stroke="{cols[k]}" stroke-width="1.6" stroke-linecap="round" '
-                 f'stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke-opacity=".75">'
-                 f'{kf("stroke-dashoffset", fr_off)}</path>')
-        b.append(f'<g opacity="0">{fade(0.7, 0.25)}<g>{move(fr_mv)}'
-                 f'<circle r="7.5" fill="#FFFFFF" stroke="{cols[k]}" stroke-width="2.6"/>'
-                 f'<path d="M-3 0 H3 M0 -3 V3" stroke="{cols[k]}" stroke-width="2" stroke-linecap="round"/></g></g>')
-    # inertia curve
-    b.append(panel(312, 14, 134, 100))
-    b.append(text(322, 30, "inertia", 8.5, SUB))
-    IL, IR, IB, IT = 324, 434, 100, 42
-    imax, imin = inertia[0], inertia[-1]
-    ipts = [(IL + (IR - IL) * k / max(n_it - 1, 1), IB - (imax - v) / (imax - imin + 1e-9) * 0 - (v - imin) / (imax - imin + 1e-9) * (IB - IT))
-            for k, v in enumerate(inertia)]
-    b.append(f'<line x1="{IL}" x2="{IR}" y1="{IB}" y2="{IB}" stroke="{GRIDL}"/>')
-    icum = np.r_[0, np.cumsum([math.dist(p, q) for p, q in zip(ipts, ipts[1:])])]
-    ifr = icum / icum[-1]
-    b.append(f'<path d="{P(ipts)}" fill="none" stroke="url(#hsdLine)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" '
-             f'pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">'
-             f'{kf("stroke-dashoffset", [(TA[k] + 0.05, round(1 - ifr[k], 4)) for k in range(n_it)], mode="linear")}</path>')
-    for k, (x, y) in enumerate(ipts):
-        b.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill="#FFFFFF" stroke="{VIOLET}" stroke-width="1.6" opacity="0">{fade(TA[k], 0.15)}</circle>')
-    b.append(f'<g opacity="0">{fade(TA[-1] + 0.2)}{text(434, 30, f"−{(1 - imin / imax) * 100:.0f}%", 9, EMER, END700)}</g>')
-    # segment profile
-    names = ["high utilizers", "stable", "rising risk", "low touch"]
-    b.append(panel(312, 122, 134, 114))
-    b.append(text(322, 138, "segments", 8.5, SUB))
-    sizes = [int((fin == k).sum()) for k in range(4)]
-    order = sorted(range(4), key=lambda k: -sizes[k])
-    tf = TA[-1] + 0.45
-    for r_, k in enumerate(order):
-        y = 150 + r_ * 18
-        wbar = 76 * sizes[k] / max(sizes)
-        b.append(f'<g opacity="0">{fade(tf + 0.1 * r_, 0.25)}'
-                 f'<circle cx="326" cy="{y + 3}" r="3.2" fill="{cols[k]}"/>{text(334, y + 6, names[k], 7.5, INK)}'
-                 f'<rect x="326" y="{y + 9}" width="0" height="4" rx="2" fill="{cols[k]}">'
-                 + kf("width", [(tf + 0.1 * r_, 0), (tf + 0.1 * r_ + 0.5, round(wbar, 1))]) + "</rect>"
-                 f'{text(436, y + 13, str(sizes[k]), 7.5, SUB, "text-anchor=" + chr(34) + "end" + chr(34))}</g>')
-    b.append(f'<g opacity="0">{fade(tf + 0.6)}{text(322, 228, f"silhouette {sil:.2f}", 8.5, EMER, B600)}</g>')
-    b.insert(0, "<defs>" + grad("hsdLine", [(0, INDIGO, 1), (1, PINK, 1)]) + "</defs>")
-    return svg("0 0 460 250", "".join(b), "K-means clustering: centroids move from a poor start as points are reassigned, "
-               "inertia falls, and four patient segments emerge", poster=6.6)
+    b.append(text(26, 30, "patient features · 5 dims", 8.5, SUB))
+    b.append(f'<g opacity="0">{win(0, TF0)}{text(292, 30, "3-D view of 3 features", 8, VIOLET, END600)}</g>')
+    b.append(f'<g opacity="0">{win(TF0)}{text(292, 30, "PCA projection", 8, VIOLET, END600)}</g>')
+    # rotating axis triad, replaced by principal axes after flattening
+    for k, name in enumerate(("age", "visits", "meds")):
+        e = [0, 0, 0]
+        e[k] = 2.4
+        ends = [proj(e, th) for th in TH]
+        ax_fr = [(t, round(p[0], 1)) for t, p in zip(TT, ends)]
+        ay_fr = [(t, round(p[1], 1)) for t, p in zip(TT, ends)]
+        b.append(f'<g>{kf("opacity", [(TF0 - 0.4, 1), (TF0, 0)])}'
+                 f'<line x1="{CX}" y1="{CY}" x2="{ends[0][0]:.1f}" y2="{ends[0][1]:.1f}" stroke="{FAINT}" stroke-width="1.2">'
+                 f'{kf("x2", ax_fr, mode="linear")}{kf("y2", ay_fr, mode="linear")}</line>'
+                 f'<text x="{ends[0][0]:.1f}" y="{ends[0][1]:.1f}" {MONO} font-size="7.5" fill="{SUB}">{name}'
+                 f'{kf("x", ax_fr, mode="linear")}{kf("y", ay_fr, mode="linear")}</text></g>')
+    b.append(f'<g opacity="0">{fade(TF1 - 0.2, 0.4)}'
+             f'<line x1="{CX - 126}" x2="{CX + 126}" y1="{CY}" y2="{CY}" stroke="{GRIDL}"/>'
+             f'<line x1="{CX}" x2="{CX}" y1="{CY - 90}" y2="{CY + 90}" stroke="{GRIDL}"/>'
+             f'{text(CX + 126, CY - 4, f"PC1 {evr[0] * 100:.0f}%", 7.5, SUB, "text-anchor=" + chr(34) + "end" + chr(34))}'
+             f'{text(CX + 4, CY - 82, f"PC2 {evr[1] * 100:.0f}%", 7.5, SUB)}</g>')
+    order = np.argsort([proj(p, TH[0])[2] for p in Z[:, :3]])
+    for i in order:
+        pts = [proj(Z[i, :3], th) for th in TH]
+        px, py = sc[i]
+        fx, fy = CX + px, CY - py
+        fr_x = [(t, round(p[0], 1)) for t, p in zip(TT, pts)] + [(TF0, round(pts[-1][0], 1)), (TF1, round(fx, 1))]
+        fr_y = [(t, round(p[1], 1)) for t, p in zip(TT, pts)] + [(TF0, round(pts[-1][1], 1)), (TF1, round(fy, 1))]
+        fr_r = [(t, round(2.3 + 0.45 * (p[2] + 2), 2)) for t, p in zip(TT, pts)] + [(TF0, round(2.3 + 0.45 * (pts[-1][2] + 2), 2)), (TF1, 3.2)]
+        b.append(f'<circle cx="{pts[0][0]:.1f}" cy="{pts[0][1]:.1f}" r="3" fill="#94A3B8" fill-opacity=".85" stroke="#FFFFFF" stroke-width=".8" opacity="0">'
+                 f'{kf("cx", fr_x, mode="linear")}{kf("cy", fr_y, mode="linear")}{kf("r", fr_r, mode="linear")}'
+                 f'{kf("fill", [(TF0, "#94A3B8"), (TF1, cols[lab[i]])])}{fade(0.1 + 0.3 * random.Random(int(i)).random(), 0.25)}</circle>')
+    # scree plot
+    b.append(panel(312, 14, 134, 222))
+    b.append(text(322, 30, "explained variance", 8.5, SUB))
+    BL, BB, BH = 326, 176, 120
+    for k, v in enumerate(evr):
+        x = BL + k * 22
+        t0 = TF1 + 0.08 * k
+        hgt = round(v / evr[0] * BH, 1)
+        col = VIOLET if k < 2 else "#CBD5E1"
+        b.append(f'<rect x="{x}" y="{BB}" width="15" height="0" rx="3" fill="{col}">'
+                 + kf("y", [(t0, BB), (t0 + 0.45, round(BB - hgt, 1))]) + kf("height", [(t0, 0), (t0 + 0.45, hgt)]) + "</rect>")
+        b.append(text(x + 7.5, BB + 12, f"PC{k + 1}", 7, SUB, 'text-anchor="middle"'))
+    cum = np.cumsum(evr)
+    cpts = [(BL + 7.5 + k * 22, BB - c * BH) for k, c in enumerate(cum)]
+    b.append(dash(P(cpts), PINK, TF1 + 0.5, TF1 + 1.0, w=1.8))
+    for k, (x, y) in enumerate(cpts):
+        b.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill="#FFFFFF" stroke="{PINK}" stroke-width="1.6" opacity="0">{fade(TF1 + 0.5 + 0.1 * k, 0.12)}</circle>')
+    b.append(f'<g opacity="0">{fade(TF1 + 1.1, 0.3)}{text(322, 206, f"PC1+PC2 keep {cum[1] * 100:.0f}%", 8.5, EMER, B600)}'
+             f'{text(322, 220, "of the variance", 8, SUB)}</g>')
+    for g, (col, nm) in enumerate(zip(cols, ("cohort A", "cohort B", "cohort C"))):
+        b.append(f'<g opacity="0">{fade(TF1, 0.3)}<circle cx="{30 + g * 62}" cy="222" r="3.2" fill="{col}"/>{text(37 + g * 62, 225, nm, 7.5, SUB)}</g>')
+    return svg("0 0 460 250", "".join(b), "A rotating 3-D cloud of patient features is flattened onto its first two "
+               "principal components, separating three cohorts, with a scree plot of explained variance", poster=6.6)
 
 
 def _segs(cs):
@@ -909,7 +979,8 @@ def scene_mlops():
 
 
 SCENES = [
-    ("Data science", "Hidden structure, found and explained", scene_cluster),
+    ("Data science", "Demand decomposed, then forecast", scene_forecast),
+    ("Data science", "Many features, distilled to what matters", scene_pca),
     ("Machine learning", "Optimised, trained and validated", scene_optim),
     ("Generative AI", "Answers grounded in retrieved, cited sources", scene_rag),
     ("MLOps", "Drift caught in production, models retrained", scene_mlops),
