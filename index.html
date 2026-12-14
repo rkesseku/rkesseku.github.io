@@ -111,6 +111,11 @@ img { max-width: 100%; display: block; }
   pointer-events: none;
 }
 .hero-grid { display: grid; grid-template-columns: 1.35fr .9fr; gap: 64px; align-items: center; position: relative; }
+/* stacked hero: heading across the full row, cards side by side underneath */
+.hero .hero-grid { grid-template-columns: 1fr; gap: 8px; align-items: start; }
+.hero .hero-sub { max-width: 52em; }
+.hero-grid > .hero-right { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: stretch; }
+@media (max-width: 900px) { .hero-grid > .hero-right { grid-template-columns: 1fr; } }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12.5px;
   letter-spacing: .08em; text-transform: uppercase; color: var(--accent-text);
