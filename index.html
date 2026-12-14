@@ -422,7 +422,7 @@ body::before {
 .work-sub { max-width: 44em; color: var(--ink-2); font-size: 17px; line-height: 1.65; margin: -8px 0 40px; }
 @media (max-width: 1000px) { .principles { grid-template-columns: 1fr; } }
 .focus .now { max-width: 860px; }
-.focus .pillars { margin-top: 28px; }
+.focus .pillars { margin-top: 0; }
 .pillar { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 26px; transition: transform .25s, border-color .25s; }
 .pillar:hover { transform: translateY(-3px); }
 .pillar-num { font-family: var(--mono); font-size: 13px; color: var(--accent-text); letter-spacing: .1em; }
@@ -883,15 +883,6 @@ body::before {
       <h2 class="sec-title rv">From statistical design to <em>production systems</em>.</h2>
     </div>
     <div class="focus">
-      <div class="now">
-      <h3><span class="live"></span>What I'm working on now</h3>
-      <ul>
-        <li>A 30- and 60-day hospitalization risk score for about 4,600 home care clients, kicked off in December 2026 with an external partner. I own the record linkage, the features and the calibration and fairness checks.</li>
-        <li>An hourly data-quality gate on Databricks, live since November 2026, that holds executive revenue reports whenever an upstream feed load is duplicated or incomplete.</li>
-        <li>LLM-powered agents for clinical insight extraction, built with our AI/ML team, cutting manual review time by 40%.</li>
-        <li>In the open: auditable multi-agent systems on LangGraph and MCP, and honest benchmarks of LLM judges, agent frameworks and small fine-tuned models.</li>
-      </ul>
-    </div>
       <div class="pillars">
       <article class="pillar">
         <span class="pillar-num">01 / Analytics</span>
@@ -1079,8 +1070,6 @@ body::before {
         scrollTrigger: { trigger: lede, start: 'top 85%', end: 'bottom 55%', scrub: 0.6 } }); } });
   }
   gsap.from('.quote', { autoAlpha: 0, x: -20, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.quote', start: 'top 90%', once: true } });
-  gsap.from('.now', { autoAlpha: 0, y: 48, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.now', start: 'top 88%', once: true } });
-  gsap.from('.now li', { autoAlpha: 0, x: 22, duration: 0.6, ease: 'power2.out', stagger: 0.12, delay: 0.25, scrollTrigger: { trigger: '.now', start: 'top 88%', once: true } });
 
   // Content blocks enter in small staggered groups
   ['.about-copy > p:not(.lede):not(.quote)', '.pillar', '.feat', '.card', '.xp', '.skill', '.edu-card', '.deg', '.diss', '.c-link', '.contact p', '.more-head'].forEach(function (sel) {
