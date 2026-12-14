@@ -468,6 +468,48 @@ def feat_judge():
                "Animated diagram of an LLM judge flagging the same summaries that expert reviewers rated unfaithful")
 
 
+def feat_mlops():
+    dur = POSTER['d'] = 7.0
+    b = [f'<line x1="14" y1="104" x2="226" y2="104" stroke="{LINE}"/>']
+    for x in range(14, 227, 21):
+        b.append(f'<line x1="{x}" y1="101" x2="{x}" y2="107" stroke="{LINE}"/>')
+    b.append(draw("M14 24 C70 30 140 52 226 88", MUTE, dur, 0.05, 0.7, width=1.4))
+    b.append(draw("M14 24 L84 50 L84 28 L154 54 L154 31 L226 56", GREEN, dur, 0.05, 0.7, width=2))
+    for x, y, f in ((84, 28, 0.33), (154, 31, 0.66)):
+        t0 = 0.05 + 0.65 * f
+        b.append(f'<circle cx="{x}" cy="{y}" r="4" fill="{ACC}" opacity="0">{appear(t0, dur)}</circle>')
+        b.append(f'<circle cx="{x}" cy="{y}" r="4" fill="none" stroke="{ACC}" opacity="0">'
+                 + anim("r", [4, 4, 16, 16], [0, t0, t0 + 0.12, 1], dur)
+                 + anim("opacity", [0, 0, .8, 0, 0], [0, t0, t0 + 0.01, t0 + 0.12, 1], dur) + "</circle>")
+    b.append(f'<text x="170" y="48" font-family="JetBrains Mono, monospace" font-size="9" fill="{GREEN}" opacity="0">retrained{appear(0.72, dur)}</text>'
+             f'<text x="186" y="98" font-family="JetBrains Mono, monospace" font-size="9" fill="{MUTE}" opacity="0">frozen{appear(0.72, dur)}</text>'
+             f'<text x="14" y="14" font-family="JetBrains Mono, monospace" font-size="8.5" fill="{MUTE}" letter-spacing=".06em">DEFAULTS CAUGHT</text>')
+    return svg("0 0 240 120", "".join(b), "Animated chart of a frozen model decaying while retrained models recover")
+
+
+def feat_readmit():
+    dur = POSTER['d'] = 7.0
+    b = [f'<line x1="12" y1="108" x2="150" y2="108" stroke="{LINE}"/>']
+    hs = [74, 66, 59, 54, 48, 43, 40, 37, 34, 30, 27, 25, 22, 21, 19, 17, 16, 14, 13, 11]
+    for k, h in enumerate(hs):
+        t0 = 0.04 + k * 0.018
+        x = 14 + k * 6.8
+        col = ACC if k < 4 else "#94A3B8"
+        b.append(f'<rect x="{x:.1f}" width="4.6" rx="1.2" fill="{col}" y="108" height="0">'
+                 + anim("height", [0, 0, h, h, 0], [0, t0, t0 + 0.06, 0.92, 0.96], dur)
+                 + anim("y", [108, 108, 108 - h, 108 - h, 108], [0, t0, t0 + 0.06, 0.92, 0.96], dur) + "</rect>")
+    bx0, bx1, by0, by1 = 164, 228, 108, 24
+    b.append(f'<path d="M{bx0} {by1} V{by0} H{bx1}" fill="none" stroke="{LINE}"/>')
+    b.append(f'<path d="M{bx0} {by0} L{bx1} {by1}" stroke="{DIM}" stroke-dasharray="2 3"/>')
+    b.append(draw(f"M{bx0} {by0} C172 64 190 44 {bx1} {by1}", ACC, dur, 0.45, 0.7, width=2))
+    gx, gy = bx0 + 0.2 * (bx1 - bx0), by0 - 0.42 * (by0 - by1)
+    b.append(f'<g opacity="0"><path d="M{gx:.1f} {by0} V{gy:.1f} H{bx0}" fill="none" stroke="{ACC}" stroke-opacity=".5" stroke-dasharray="2 2"/>'
+             f'<circle cx="{gx:.1f}" cy="{gy:.1f}" r="3.5" fill="{ACC}"/>{appear(0.62, dur)}</g>')
+    b.append(f'<text x="182" y="18" font-family="JetBrains Mono, monospace" font-size="9" fill="{ACC}" opacity="0">20% → 42%{appear(0.66, dur)}</text>'
+             f'<text x="12" y="14" font-family="JetBrains Mono, monospace" font-size="8.5" fill="{MUTE}" letter-spacing=".06em">RISK RANK</text>')
+    return svg("0 0 240 120", "".join(b), "Animated chart of patients ranked by readmission risk, the top fifth reaching 42 percent of readmissions")
+
+
 def card_lora():
     """Tokens in a sentence get tagged as chemicals or diseases and are returned as valid JSON."""
     dur = POSTER['d'] = 6.0
@@ -1250,7 +1292,8 @@ CARDS = {
 # featured panels, keyed by the repo they link to (card_judge and card_multiagent stay for if they return to cards)
 FEATS = {"disaster-sitrep-agents": feat_agents, "llm-eval-harness": feat_judge,
          "clinical-evidence-retrieval": feat_retrieval, "clinical-lora-extractor": feat_lora,
-         "experimentation-platform": lambda: feat_sequential()[0]}
+         "experimentation-platform": lambda: feat_sequential()[0],
+         "mlops-churn": feat_mlops, "readmission-risk-audit": feat_readmit}
 
 CSS = r"""
 /* ── animated project art ── */
@@ -1425,9 +1468,9 @@ def main():
     html = strip_old(INDEX.read_text(encoding="utf-8"))
     # featured panels in page order
     parts = html.split('<div class="feat-rank">')
-    assert len(parts) == 4, len(parts)
+    assert len(parts) >= 2, len(parts)
     out = parts[0]
-    for k in range(3):
+    for k in range(len(parts) - 1):
         rank_line, rest = parts[k + 1].split("</div>", 1)
         panel = rest.split("</article>", 1)[0]
         key = next(key for key in FEATS if f"github.com/rkesseku/{key}" in panel)
@@ -1436,8 +1479,8 @@ def main():
     html = out
     n_false = feat_sequential()[1]
     # cards: match the card article that contains each repo link (featured panels are skipped)
-    grid = html.index('<div class="grid">')
-    for key, fn in CARDS.items():
+    grid = html.find('<div class="grid">')
+    for key, fn in (CARDS.items() if grid >= 0 else ()):
         idx = html.find(f"github.com/rkesseku/{key}", grid)
         assert idx > 0, key
         a = html.rfind('<article class="card rv">', 0, idx)
