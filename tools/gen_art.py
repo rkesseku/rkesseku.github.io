@@ -1269,14 +1269,39 @@ SCENES = [
 ]
 
 
+# One tonal family per discipline. Green (success) and rose (alert) keep their meaning everywhere.
+# Roles: deep = main series, mid = second series, comp = companion hue, warm = small warm accent.
+DISCIPLINE = {
+    "Data science": dict(deep="#0F766E", mid="#14B8A6", comp="#0369A1", warm="#FF6B35"),
+    "Machine learning": dict(deep="#3730A3", mid="#6366F1", comp="#0EA5E9", warm="#FF6B35"),
+    "Generative AI": dict(deep="#5B21B6", mid="#A855F7", comp="#DB2777", warm="#FF6B35"),
+    "MLOps": dict(deep="#C2410C", mid="#FF6B35", comp="#0D9488", warm="#F59E0B"),
+}
+
+
+def _use_palette(kicker):
+    """Point the scene colour names at the discipline's family before drawing its scene."""
+    c = DISCIPLINE[kicker]
+    g = globals()
+    g.update(VIOLET=c["deep"], INDIGO=c["deep"], PINK=c["mid"], TEAL=c["comp"], CYAN=c["comp"],
+             AMBER=c["warm"], ORANGE=c["warm"] if kicker != "MLOps" else c["deep"])
+
+
 def showcase():
-    scenes, dots = [], []
+    scenes, dots, caps = [], [], []
+    base = {k: globals()[k] for k in ("VIOLET", "INDIGO", "PINK", "TEAL", "CYAN", "AMBER", "ORANGE")}
     for k, (kicker, title, fn) in enumerate(SCENES):
+        _use_palette(kicker)
+        c = DISCIPLINE[kicker]
+        grad = f'background-image: linear-gradient(90deg, {c["deep"]}, {c["mid"]})'
         s = fn().replace("<svg ", f'<svg class="hs-scene{" on" if k == 0 else ""}" data-k="{k}" ', 1)
         scenes.append(s)
-        dots.append(f'<button class="hs-dot{" on" if k == 0 else ""}" data-k="{k}" aria-label="Show {kicker}"><i></i></button>')
-    caps = "".join(f'<div class="hs-cap{" on" if k == 0 else ""}" data-k="{k}"><span>0{k + 1} / {kicker}</span><b>{title}</b></div>'
-                   for k, (kicker, title, _) in enumerate(SCENES))
+        dots.append(f'<button class="hs-dot{" on" if k == 0 else ""}" data-k="{k}" aria-label="Show {kicker}">'
+                    f'<i style="{grad}"></i></button>')
+        caps.append(f'<div class="hs-cap{" on" if k == 0 else ""}" data-k="{k}"><span style="{grad}">0{k + 1} / {kicker}</span>'
+                    f'<b>{title}</b></div>')
+    globals().update(base)
+    caps = "".join(caps)
     return ('<div class="showcase rv" aria-label="What I work on: data science, machine learning, generative AI and MLOps">'
             f'<div class="hs-stage">{"".join(scenes)}</div>'
             f'<div class="hs-foot"><div class="hs-caps">{caps}</div><div class="hs-dots">{"".join(dots)}</div></div></div>')
