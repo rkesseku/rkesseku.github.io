@@ -414,8 +414,7 @@ body::before {
 @media (min-width: 1000px) { .sec-title.one-line { max-width: none; white-space: nowrap; } }
 .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px; }
 .principle { padding: 0 4px; }
-.principle::before { content: ""; display: block; width: 48px; height: 2px; background: var(--accent); margin-bottom: 18px; }
-.principle .pillar-num { color: #4C1D95; font-weight: 600; font-size: 13.5px; }
+.principle .pillar-num { color: #4C1D95; font-weight: 600; font-size: 13.5px; display: inline-block; border-top: 2px solid var(--accent); padding-top: 14px; }
 .principle h3 { font-family: var(--serif); font-size: 23px; font-weight: 500; line-height: 1.2; margin: 12px 0 10px; letter-spacing: -.01em; }
 .principle p { color: var(--ink-2); font-size: 15.5px; line-height: 1.6; margin: 0; }
 .more-line { margin: 40px 0 0; font-size: 16px; color: var(--ink-2); }
