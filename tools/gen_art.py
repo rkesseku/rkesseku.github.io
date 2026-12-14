@@ -402,6 +402,142 @@ def card_multiagent():
     return svg("0 0 320 72", "".join(b), "Specialized agents orbiting an orchestrator and writing a cited brief")
 
 
+def feat_agents():
+    """Planner fans out to four specialists; their evidence flows into a cited report that a checker approves."""
+    dur = POSTER['d'] = 7.0
+    b = []
+    px, py = 20, 60
+    spec = [(84, 18, BLUE), (84, 46, GREEN), (84, 74, ACC2), (84, 102, MUTE)]
+    for k, (x, y, col) in enumerate(spec):
+        t0 = 0.06 + k * 0.05
+        b.append(draw(f"M{px + 8} {py} C52 {py} 56 {y} {x - 7} {y}", DIM, dur, t0, t0 + 0.1, width=1.2))
+        b.append(f'<circle cx="{x}" cy="{y}" r="6.5" fill="{col}" opacity="0">{appear(t0 + 0.1, dur)}</circle>')
+        t1 = 0.3 + k * 0.05
+        b.append(draw(f"M{x + 7} {y} C130 {y} 128 60 150 60", DIM, dur, t1, t1 + 0.1, width=1.2))
+        b.append(f'<text x="{x + 12}" y="{y - 6}" font-family="JetBrains Mono, monospace" font-size="7.5" '
+                 f'fill="{MUTE}" opacity="0">T{k + 1}{appear(t1, dur)}</text>')
+    b.append(f'<circle cx="{px}" cy="{py}" r="8" fill="{ACC}"/><circle cx="{px}" cy="{py}" r="8" fill="none" '
+             f'stroke="{ACC}">' + anim("r", [8, 20], [0, 1], 2.4) + anim("opacity", [.7, 0], [0, 1], 2.4) + "</circle>")
+    b.append(f'<rect x="152" y="30" width="58" height="60" rx="5" fill="#F1F5F9" stroke="{DIM}"/>')
+    for k, w in enumerate((40, 32, 42, 28)):
+        t0 = 0.5 + k * 0.05
+        y = 40 + k * 11
+        b.append(f'<rect x="160" y="{y}" height="3.5" rx="1.75" fill="{MUTE}" width="0">'
+                 + anim("width", [0, 0, w, w, 0], [0, t0, t0 + 0.06, 0.92, 0.96], dur) + "</rect>")
+        b.append(f'<rect x="{162 + w}" y="{y - 1}" width="7" height="5.5" rx="1.5" fill="{ACC}" opacity="0">'
+                 f'{appear(t0 + 0.06, dur)}</rect>')
+    b.append(f'<circle cx="222" cy="30" r="9" fill="#fff" stroke="{GREEN}" stroke-width="1.4" opacity="0">'
+             f'{appear(0.76, dur)}</circle>')
+    b.append(f'<path d="M217.5 30 l3.2 3.2 l5.6 -6.4" fill="none" stroke="{GREEN}" stroke-width="1.8" '
+             f'stroke-linecap="round" stroke-linejoin="round" opacity="0">{appear(0.78, dur)}</path>')
+    b.append(f'<text x="152" y="108" font-family="JetBrains Mono, monospace" font-size="8.5" fill="{GREEN}" '
+             f'opacity="0">every number traced{appear(0.8, dur)}</text>')
+    return svg("0 0 240 120", "".join(b),
+               "Animated diagram of a planner dispatching specialist agents whose cited evidence passes a checker")
+
+
+def feat_judge():
+    """An LLM judge scans summaries; its flags line up with the ones experts rated unfaithful."""
+    dur = POSTER['d'] = 7.0
+    widths = [118, 96, 130, 104, 122, 88]
+    expert = {1, 3, 4}
+    judge = {1, 3, 4, 5}
+    b = [f'<text x="168" y="12" font-family="JetBrains Mono, monospace" font-size="7.5" fill="{MUTE}" '
+         f'letter-spacing=".06em">EXPERT</text>',
+         f'<text x="204" y="12" font-family="JetBrains Mono, monospace" font-size="7.5" fill="{MUTE}" '
+         f'letter-spacing=".06em">JUDGE</text>']
+    for r, w in enumerate(widths):
+        y = 22 + r * 14
+        b.append(f'<rect x="10" y="{y}" width="{w}" height="7" rx="3.5" fill="{DIM}"/>')
+        if r in expert:
+            b.append(f'<circle cx="183" cy="{y + 3.5}" r="3.5" fill="{MUTE}"/>')
+        t0 = 0.08 + r * 0.1
+        if r in judge:
+            col = RED if r in expert else ACC2
+            b.append(f'<g opacity="0" stroke="{col}" stroke-width="1.7" stroke-linecap="round">'
+                     f'<path d="M{213} {y} l7 7 M{220} {y} l-7 7"/>{appear(t0 + 0.06, dur)}</g>')
+        else:
+            b.append(f'<path d="M{212} {y + 3.5} l3 3 l5 -6" fill="none" stroke="{GREEN}" stroke-width="1.5" '
+                     f'stroke-linecap="round" opacity="0">{appear(t0 + 0.06, dur)}</path>')
+    b.append(f'<rect x="6" width="150" height="12" rx="3" fill="{ACC}" fill-opacity=".1" stroke="{ACC}" '
+             f'stroke-opacity=".5">' + anim("y", [20, 20, 90, 90], [0, 0.08, 0.68, 1], dur)
+             + anim("opacity", [0, 1, 1, 0, 0], [0, 0.06, 0.7, 0.74, 1], dur) + "</rect>")
+    b.append(f'<text x="10" y="114" font-family="JetBrains Mono, monospace" font-size="8.5" fill="{GREEN}" '
+             f'opacity="0">12 of 13 unfaithful caught{appear(0.76, dur)}</text>')
+    return svg("0 0 240 120", "".join(b),
+               "Animated diagram of an LLM judge flagging the same summaries that expert reviewers rated unfaithful")
+
+
+def card_lora():
+    """Tokens in a sentence get tagged as chemicals or diseases and are returned as valid JSON."""
+    dur = POSTER['d'] = 6.0
+    rows = [[30, 18, 40, 24, 34, 20], [22, 44, 26, 36, 18, 28]]
+    ents = {(0, 2): ACC, (0, 4): BLUE, (1, 1): BLUE, (1, 3): ACC}
+    b = []
+    order = sorted(ents)
+    for r, widths in enumerate(rows):
+        x, y = 12, 20 + r * 22
+        for c, w in enumerate(widths):
+            b.append(f'<rect x="{x}" y="{y}" width="{w}" height="8" rx="4" fill="{DIM}"/>')
+            if (r, c) in ents:
+                t0 = 0.12 + order.index((r, c)) * 0.12
+                col = ents[(r, c)]
+                b.append(f'<rect x="{x}" y="{y}" width="{w}" height="8" rx="4" fill="{col}" opacity="0">'
+                         f'{appear(t0, dur)}</rect>')
+            x += w + 5
+    b.append(f'<path d="M222 34 L244 34" stroke="{DIM}" stroke-width="1.2"/>')
+    b.append(f'<text x="250" y="38" font-family="JetBrains Mono, monospace" font-size="10" fill="{MUTE}">'
+             f'{{ }}</text>')
+    b.append(f'<path d="M276 34 l4 4 l8 -9" fill="none" stroke="{GREEN}" stroke-width="2" stroke-linecap="round" '
+             f'stroke-linejoin="round" opacity="0">{appear(0.66, dur)}</path>')
+    b.append(f'<text x="250" y="58" font-family="JetBrains Mono, monospace" font-size="8" fill="{GREEN}" '
+             f'opacity="0">valid JSON{appear(0.7, dur)}</text>')
+    return svg("0 0 320 72", "".join(b), "Words in a sentence tagged as chemicals or diseases and returned as JSON")
+
+
+def card_ab():
+    """An A/B estimate wanders: it crosses the naive peeking bounds but stays inside the anytime-valid band."""
+    dur = POSTER['d'] = 6.5
+    x0, x1, yc, s = 14, 300, 36, 0.52
+    n = 60
+    xs = [x0 + (x1 - x0) * i / (n - 1) for i in range(n)]
+
+    def naive(i):
+        return s * 40 / math.sqrt(1 + i * 0.55)
+
+    def avalid(i):
+        return s * 52 / math.sqrt(1 + i * 0.12)
+
+    for seed in range(500):
+        rnd = random.Random(seed)
+        acc, est = 0.0, []
+        for i in range(n):
+            acc += rnd.gauss(0, 1)
+            est.append(s * acc / (i + 1) * 30)
+        cr = [i for i in range(3, n) if abs(est[i]) > naive(i) and abs(est[i - 1]) <= naive(i - 1)]
+        if (2 <= len(cr) <= 3 and all(q - p >= 10 for p, q in zip(cr, cr[1:]))
+                and all(abs(e) < 0.8 * avalid(i) for i, e in enumerate(est))):
+            break
+    band = (" ".join(f"{x:.1f},{yc - avalid(i):.1f}" for i, x in enumerate(xs)) + " "
+            + " ".join(f"{x:.1f},{yc + avalid(i):.1f}" for i, x in reversed(list(enumerate(xs)))))
+    b = [f'<line x1="{x0}" y1="{yc}" x2="{x1}" y2="{yc}" stroke="{DIM}" stroke-dasharray="2 3"/>',
+         f'<polygon points="{band}" fill="{ACC}" fill-opacity=".08" stroke="none"/>']
+    for f, col, extra in ((avalid, ACC, 'stroke-width="1.2"'), (naive, MUTE, 'stroke-dasharray="3 3"')):
+        for sign in (1, -1):
+            d = "M" + " L".join(f"{x:.1f} {yc - sign * f(i):.1f}" for i, x in enumerate(xs))
+            b.append(f'<path d="{d}" fill="none" stroke="{col}" {extra}/>')
+    b.append(draw("M" + " L".join(f"{x:.1f} {yc - e:.1f}" for x, e in zip(xs, est)), "#0F172A", dur, 0.04, 0.78,
+                  width=1.4))
+    for i in range(3, n):
+        if abs(est[i]) > naive(i) and abs(est[i - 1]) <= naive(i - 1):
+            x, y = xs[i], yc - est[i]
+            b.append(f'<g opacity="0" stroke="{RED}" stroke-width="1.5" stroke-linecap="round">'
+                     f'<path d="M{x - 3:.1f} {y - 3:.1f} l6 6 M{x + 3:.1f} {y - 3:.1f} l-6 6"/>'
+                     f'{appear(0.04 + 0.74 * i / (n - 1), dur)}</g>')
+    return svg("0 0 320 72", "".join(b),
+               "An A/B test estimate crossing naive peeking bounds while staying inside anytime-valid bounds")
+
+
 def card_privacy():
     """Real rows pass through a privacy shield and come out as a synthetic table, which a release gate then checks."""
     dur = 6.5
@@ -1105,12 +1241,16 @@ def showcase():
 
 
 CARDS = {
-    "agentic-data-quality": card_agents, "llm-eval-harness": card_judge, "mlops-churn": card_mlops,
+    "agentic-data-quality": card_agents, "mlops-churn": card_mlops,
     "sequential-recsys": card_recsys, "analytics-copilot": card_sql, "graph-fraud-drift": card_graph,
     "readmission-risk-audit": card_readmit, "demand-forecasting-uplift": card_forecast,
-    "turbofan-rul-conformal": card_turbofan, "disaster-sitrep-agents": card_multiagent,
-    "private-hospital-data": card_privacy,
+    "turbofan-rul-conformal": card_turbofan, "private-hospital-data": card_privacy,
+    "clinical-lora-extractor": card_lora, "experimentation-platform": card_ab,
 }
+# featured panels, keyed by the repo they link to (card_judge and card_multiagent stay for if they return to cards)
+FEATS = {"disaster-sitrep-agents": feat_agents, "llm-eval-harness": feat_judge,
+         "clinical-evidence-retrieval": feat_retrieval, "clinical-lora-extractor": feat_lora,
+         "experimentation-platform": lambda: feat_sequential()[0]}
 
 CSS = r"""
 /* ── animated project art ── */
@@ -1284,19 +1424,21 @@ def strip_old(html):
 def main():
     html = strip_old(INDEX.read_text(encoding="utf-8"))
     # featured panels in page order
-    seq_svg, n_false = feat_sequential()
-    feats = [feat_lora(), feat_retrieval(), seq_svg]
     parts = html.split('<div class="feat-rank">')
     assert len(parts) == 4, len(parts)
     out = parts[0]
     for k in range(3):
         rank_line, rest = parts[k + 1].split("</div>", 1)
+        panel = rest.split("</article>", 1)[0]
+        key = next(key for key in FEATS if f"github.com/rkesseku/{key}" in panel)
         out += ('<div class="feat-rank">' + rank_line + "</div>\n          <!--art:feat-->"
-                f'<div class="art art-feat" aria-hidden="true">{feats[k]}</div><!--/art-->' + rest)
+                f'<div class="art art-feat" aria-hidden="true">{FEATS[key]()}</div><!--/art-->' + rest)
     html = out
-    # cards: match the article that contains each repo link
+    n_false = feat_sequential()[1]
+    # cards: match the card article that contains each repo link (featured panels are skipped)
+    grid = html.index('<div class="grid">')
     for key, fn in CARDS.items():
-        idx = html.find(key)
+        idx = html.find(f"github.com/rkesseku/{key}", grid)
         assert idx > 0, key
         a = html.rfind('<article class="card rv">', 0, idx)
         assert a > 0, key
