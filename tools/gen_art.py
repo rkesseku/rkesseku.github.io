@@ -1339,6 +1339,7 @@ CARDS = {
     "readmission-risk-audit": card_readmit, "demand-forecasting-uplift": card_forecast,
     "turbofan-rul-conformal": card_turbofan, "private-hospital-data": card_privacy,
     "clinical-lora-extractor": card_lora, "experimentation-platform": card_ab,
+    "llm-eval-harness": card_judge,
 }
 # featured panels, keyed by the repo they link to (card_judge and card_multiagent stay for if they return to cards)
 FEATS = {"disaster-sitrep-agents": feat_agents, "llm-eval-harness": feat_judge,
@@ -1533,8 +1534,9 @@ def main():
     # cards: match the card article that contains each repo link (featured panels are skipped)
     grid = html.find('<div class="grid">')
     for key, fn in (CARDS.items() if grid >= 0 else ()):
-        idx = html.find(f"github.com/rkesseku/{key}", grid)
-        assert idx > 0, key
+        idx = html.find(f"github.com/rkesseku/{key}", grid, html.find("</section>", grid))
+        if idx < 0:  # project is featured, not a card
+            continue
         a = html.rfind('<article class="card rv">', 0, idx)
         assert a > 0, key
         ins = a + len('<article class="card rv">')
