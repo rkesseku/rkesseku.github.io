@@ -510,6 +510,28 @@ def feat_readmit():
     return svg("0 0 240 120", "".join(b), "Animated chart of patients ranked by readmission risk, the top fifth reaching 42 percent of readmissions")
 
 
+def feat_fraud():
+    dur = POSTER['d'] = 7.0
+    x0, x1, y0, y1 = 18, 226, 100, 22
+    steps = list(range(35, 50))
+    X = lambda st: x0 + (st - 35) * (x1 - x0) / 14
+    Y = lambda v: y0 - v * (y0 - y1)
+    frozen = [.86, .9, .88, .92, .87, .91, .89, .9, .04, .02, .03, .01, .02, .03, .02]
+    retrain = [.86, .9, .88, .92, .87, .91, .89, .9, .06, .22, .41, .55, .58, .52, .6]
+    path = lambda vals: "M" + " L".join(f"{X(st):.1f} {Y(v):.1f}" for st, v in zip(steps, vals))
+    b = [f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{y0}" stroke="{LINE}"/>']
+    xm = (X(42) + X(43)) / 2
+    b.append(f'<g opacity="0"><line x1="{xm:.1f}" y1="{y1 - 8}" x2="{xm:.1f}" y2="{y0}" stroke="{RED}" stroke-dasharray="3 3"/>'
+             f'<text x="{xm + 4:.1f}" y="{y1 - 2}" font-family="JetBrains Mono, monospace" font-size="8" fill="{RED}">dark market shut</text>'
+             f'{appear(0.36, dur)}</g>')
+    b.append(draw(path(frozen), MUTE, dur, 0.05, 0.55, width=1.6))
+    b.append(draw(path(retrain), ACC, dur, 0.05, 0.62, width=2.2))
+    b.append(f'<text x="{X(46):.1f}" y="{Y(.62) - 6:.1f}" font-family="JetBrains Mono, monospace" font-size="9" fill="{ACC}" opacity="0">retrained weekly{appear(0.64, dur)}</text>'
+             f'<text x="{X(46):.1f}" y="{Y(0) - 5:.1f}" font-family="JetBrains Mono, monospace" font-size="9" fill="{MUTE}" opacity="0">frozen{appear(0.6, dur)}</text>'
+             f'<text x="{x0}" y="12" font-family="JetBrains Mono, monospace" font-size="8.5" fill="{MUTE}" letter-spacing=".06em">ILLICIT CAUGHT, BY WEEK</text>')
+    return svg("0 0 240 120", "".join(b), "Animated chart: detection collapses after a dark-market shutdown, and weekly retraining wins part of it back")
+
+
 def card_lora():
     """Tokens in a sentence get tagged as chemicals or diseases and are returned as valid JSON."""
     dur = POSTER['d'] = 6.0
@@ -1322,7 +1344,8 @@ CARDS = {
 FEATS = {"disaster-sitrep-agents": feat_agents, "llm-eval-harness": feat_judge,
          "clinical-evidence-retrieval": feat_retrieval, "clinical-lora-extractor": feat_lora,
          "experimentation-platform": lambda: feat_sequential()[0],
-         "mlops-churn": feat_mlops, "readmission-risk-audit": feat_readmit}
+         "mlops-churn": feat_mlops, "readmission-risk-audit": feat_readmit,
+         "graph-fraud-drift": feat_fraud}
 
 CSS = r"""
 /* ── animated project art ── */
