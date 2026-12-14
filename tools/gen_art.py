@@ -1269,36 +1269,40 @@ SCENES = [
 ]
 
 
-# One tonal family per discipline. Green (success) and rose (alert) keep their meaning everywhere.
-# Roles: deep = main series, mid = second series, comp = companion hue, warm = small warm accent.
+# Each scene pairs its discipline colour (main series) with the site's orange (second series), so the two
+# series always differ in hue, not just shade. Teal and amber are supporting hues. Green keeps meaning
+# success, and a deep crimson marks alerts so it never blurs into the orange.
 DISCIPLINE = {
-    "Data science": dict(deep="#0F766E", mid="#14B8A6", comp="#0369A1", warm="#FF6B35"),
-    "Machine learning": dict(deep="#3730A3", mid="#6366F1", comp="#0EA5E9", warm="#FF6B35"),
-    "Generative AI": dict(deep="#5B21B6", mid="#A855F7", comp="#DB2777", warm="#FF6B35"),
-    "MLOps": dict(deep="#C2410C", mid="#FF6B35", comp="#0D9488", warm="#F59E0B"),
+    "Data science": dict(deep="#0F766E", comp="#2563EB"),
+    "Machine learning": dict(deep="#4338CA", comp="#0D9488"),
+    "Generative AI": dict(deep="#6D28D9", comp="#0891B2"),
+    "MLOps": dict(deep="#1D4ED8", comp="#0D9488"),
 }
+SECOND, WARM, ALERT = "#FF6B35", "#EAB308", "#BE123C"
+for _c in DISCIPLINE.values():
+    _c["mid"] = SECOND
 
 
 def _use_palette(kicker):
-    """Point the scene colour names at the discipline's family before drawing its scene."""
+    """Point the scene colour names at the discipline's palette before drawing its scene."""
     c = DISCIPLINE[kicker]
-    g = globals()
-    g.update(VIOLET=c["deep"], INDIGO=c["deep"], PINK=c["mid"], TEAL=c["comp"], CYAN=c["comp"],
-             AMBER=c["warm"], ORANGE=c["warm"] if kicker != "MLOps" else c["deep"])
+    globals().update(VIOLET=c["deep"], INDIGO=c["deep"], PINK=SECOND, TEAL=c["comp"], CYAN=c["comp"],
+                     AMBER=WARM, ORANGE=SECOND, ROSE=ALERT)
 
 
 def showcase():
     scenes, dots, caps = [], [], []
-    base = {k: globals()[k] for k in ("VIOLET", "INDIGO", "PINK", "TEAL", "CYAN", "AMBER", "ORANGE")}
+    base = {k: globals()[k] for k in ("VIOLET", "INDIGO", "PINK", "TEAL", "CYAN", "AMBER", "ORANGE", "ROSE")}
     for k, (kicker, title, fn) in enumerate(SCENES):
         _use_palette(kicker)
         c = DISCIPLINE[kicker]
         grad = f'background-image: linear-gradient(90deg, {c["deep"]}, {c["mid"]})'
+        lab = f'background-image: linear-gradient(90deg, {c["deep"]}, {c["deep"]})'
         s = fn().replace("<svg ", f'<svg class="hs-scene{" on" if k == 0 else ""}" data-k="{k}" ', 1)
         scenes.append(s)
         dots.append(f'<button class="hs-dot{" on" if k == 0 else ""}" data-k="{k}" aria-label="Show {kicker}">'
                     f'<i style="{grad}"></i></button>')
-        caps.append(f'<div class="hs-cap{" on" if k == 0 else ""}" data-k="{k}"><span style="{grad}">0{k + 1} / {kicker}</span>'
+        caps.append(f'<div class="hs-cap{" on" if k == 0 else ""}" data-k="{k}"><span style="{lab}">0{k + 1} / {kicker}</span>'
                     f'<b>{title}</b></div>')
     globals().update(base)
     caps = "".join(caps)
