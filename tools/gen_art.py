@@ -402,6 +402,43 @@ def card_multiagent():
     return svg("0 0 320 72", "".join(b), "Specialized agents orbiting an orchestrator and writing a cited brief")
 
 
+def card_privacy():
+    """Real rows pass through a privacy shield and come out as a synthetic table, which a release gate then checks."""
+    dur = 6.5
+    POSTER['d'] = 0.9 * dur
+    real = [[0, 1, 0, 2, 1], [1, 0, 2, 0, 0], [2, 1, 1, 0, 2], [0, 2, 0, 1, 1], [1, 0, 2, 2, 0]]
+    fake = [[1, 1, 0, 2, 0], [0, 0, 2, 1, 0], [2, 1, 0, 0, 2], [0, 2, 1, 1, 1], [1, 0, 2, 0, 0]]
+    pal = (DIM, BLUE, ACC)
+    b = []
+    for r, row in enumerate(real):
+        for c, v in enumerate(row):
+            b.append(f'<rect x="{14 + c * 13}" y="{8 + r * 11.5:.1f}" width="10" height="8" rx="1.5" fill="{pal[v]}" '
+                     f'fill-opacity=".85"/>')
+    b.append(f'<path d="M86 36 L120 36" stroke="{DIM}" stroke-width="1.2"/>')
+    b.append(f'<path d="M184 36 L218 36" stroke="{DIM}" stroke-width="1.2"/>')
+    shield = "M152 10 L172 17 L172 35 C172 49 163 57 152 62 C141 57 132 49 132 35 L132 17 Z"
+    b.append(f'<path d="{shield}" fill="{ACC}" fill-opacity=".08" stroke="{ACC}" stroke-width="1.4"/>')
+    b.append(f'<path d="{shield}" fill="none" stroke="{ACC}" opacity="0">'
+             + anim("opacity", [0, 0, .8, 0, 0], [0, 0.18, 0.24, 0.4, 1], dur) + "</path>")
+    b.append(f'<text x="152" y="41" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" '
+             f'fill="{ACC}">ε</text>')
+    for k in range(3):  # noise particles drifting through the shield
+        y = 26 + k * 10
+        b.append(f'<circle cx="92" cy="{y}" r="1.8" fill="{MUTE}" opacity="0">'
+                 + anim("cx", [92, 92, 212, 212], [0, 0.08 + k * 0.05, 0.38 + k * 0.05, 1], dur)
+                 + anim("opacity", [0, 0, 1, 1, 0, 0], [0, 0.08 + k * 0.05, 0.12 + k * 0.05, 0.34 + k * 0.05,
+                                                         0.38 + k * 0.05, 1], dur) + "</circle>")
+    for r, row in enumerate(fake):
+        t0 = 0.4 + r * 0.05
+        for c, v in enumerate(row):
+            b.append(f'<rect x="{224 + c * 13}" y="{8 + r * 11.5:.1f}" width="10" height="8" rx="1.5" fill="{pal[v]}" '
+                     f'fill-opacity=".85" opacity="0">{appear(t0, dur)}</rect>')
+    b.append(f'<text x="306" y="40" font-family="JetBrains Mono, monospace" font-size="8" fill="{MUTE}" '
+             f'opacity="0">gate{appear(0.7, dur)}</text>')
+    return svg("0 0 320 72", "".join(b),
+               "Real patient rows pass through a privacy shield and become a synthetic table checked by a release gate")
+
+
 # ───────────────────────────── hero showcase scenes (460 x 250, light card) ─────────────────────────────
 MONO = 'font-family="JetBrains Mono, monospace"'
 INK, SUB, FAINT, GRIDL, PANEL, PB = "#0F172A", "#475569", "#94A3B8", "#E2E8F0", "#F8FAFC", "#E2E8F0"
@@ -1071,7 +1108,8 @@ CARDS = {
     "agentic-data-quality": card_agents, "llm-eval-harness": card_judge, "mlops-churn": card_mlops,
     "sequential-recsys": card_recsys, "analytics-copilot": card_sql, "graph-fraud-drift": card_graph,
     "readmission-risk-audit": card_readmit, "demand-forecasting-uplift": card_forecast,
-    "turbofan-rul-conformal": card_turbofan, "Multi-Agent Research": card_multiagent,
+    "turbofan-rul-conformal": card_turbofan, "disaster-sitrep-agents": card_multiagent,
+    "private-hospital-data": card_privacy,
 }
 
 CSS = r"""
